@@ -29,7 +29,7 @@
   for(const card of items.querySelectorAll('.v112hotel')){
    const id=Number(card.querySelector('.g36pick')?.dataset.hotel),x=real(id);
    if(!x){if(!card.hidden)sample++;continue}
-   card.dataset.liveHotel=x.businessId;card.classList.add('gt-real-hotel');
+   card.dataset.liveHotel=x.businessId;card.classList.add('gt-real-hotel');card.querySelectorAll('.g64video,.gtrBadge').forEach(e=>e.remove());
    if(!card.hidden)count++;
    card.querySelectorAll('.v112slides img').forEach((im,i)=>{im.alt=x.realPhotos?x.n+' · Fotoğraf '+(i+1):'Fotoğraf henüz eklenmedi';});
    const identity=card.querySelector('.g40identity>div')||card.querySelector('.v112info');
@@ -76,7 +76,7 @@
  html.v94dark #toolbar .g57suggest:not([hidden]),html.v94dark .g57suggest:not([hidden]),html.v94dark #toolbar .g57suggest button,html.v94dark .g57suggest button{background:#192b3d!important;color:#eaf4ff!important}
  .v112hotel .gt-listed{font-size:10px!important;color:#176bbd!important;font-weight:700;margin:3px 0!important}
  html.v94dark .v112hotel .gt-listed{color:#a7d6ff!important}
- .gt-real-hotel .g43tour:disabled{opacity:.5;cursor:default}
+ .gt-real-hotel .g43tour:disabled{opacity:.5;cursor:default}.gt-real-hotel .g64video,.gt-real-hotel .gtrBadge{display:none!important}
  #gtLiveContact{width:min(94vw,510px);max-height:85dvh;border:0;border-radius:16px;padding:16px;background:var(--card,#fff);color:var(--text,#17324b)}
  #gtLiveContact::backdrop{background:#0009}#gtLiveContact header{display:flex;align-items:center;justify-content:space-between;gap:8px}#gtLiveContact header h2{font-size:20px;margin:0}
  `;document.head.append(css);

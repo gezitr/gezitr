@@ -21,18 +21,19 @@ function renderProfile(root,b,d){
  const actionLink=(name,url,cls='secondary')=>link(name,url,'button '+cls);
  const text=(value)=>typeof value==='string'?value.trim():'';
  const photoList=(d.photos||[]).map(u=>imageUrl(u,preview)).filter(Boolean);
+ const profiletop=add('div',null,'visitor-profiletop');const back=actionLink('← Listeye dön','../?view=hotels','visitor-quiet');const share=action('Paylaş ↗',async()=>{if(preview)return;try{if(navigator.share)await navigator.share({title:b.name,url:location.href});else{await navigator.clipboard.writeText(location.href);share.textContent='Bağlantı kopyalandı'}}catch{}},'visitor-quiet');if(preview)share.disabled=true;profiletop.append(back,share);root.append(profiletop);
  const picture=(src,alt)=>{const img=add('img');img.src=src;img.alt=alt;img.loading='lazy';return img};
  const gallery=add('section',null,'visitor-gallery');gallery.setAttribute('aria-label','Otel fotoğrafları');
  if(photoList.length){
-   const rail=add('div',null,'visitor-slides');let selected=0;const counter=add('span','1 / '+photoList.length,'visitor-count');
+   const rail=add('div',null,'visitor-slides');let selected=0;const counter=add('div',null,'visitor-count');const dots=photoList.map((_,i)=>{const dot=action('',()=>go(i),'visitor-dot');dot.setAttribute('aria-label','Fotoğraf '+(i+1));counter.append(dot);return dot});const paintDots=()=>dots.forEach((dot,i)=>dot.classList.toggle('on',i===selected));paintDots();
    photoList.forEach((src,i)=>{const im=picture(src,b.name+' · Fotoğraf '+(i+1));im.loading=i?'lazy':'eager';rail.append(im)});
-   function go(i){selected=Math.max(0,Math.min(photoList.length-1,i));rail.scrollTo({left:selected*rail.clientWidth,behavior:'smooth'});counter.textContent=(selected+1)+' / '+photoList.length}
-   rail.addEventListener('scroll',()=>{selected=Math.round(rail.scrollLeft/Math.max(1,rail.clientWidth));counter.textContent=(selected+1)+' / '+photoList.length});
+   function go(i){selected=Math.max(0,Math.min(photoList.length-1,i));rail.scrollTo({left:selected*rail.clientWidth,behavior:'smooth'});paintDots()}
+   rail.addEventListener('scroll',()=>{selected=Math.round(rail.scrollLeft/Math.max(1,rail.clientWidth));paintDots()});
    gallery.append(rail,counter);
    if(photoList.length>1){let prev=action('‹',()=>go(selected-1),'visitor-prev'),next=action('›',()=>go(selected+1),'visitor-next');prev.setAttribute('aria-label','Önceki fotoğraf');next.setAttribute('aria-label','Sonraki fotoğraf');gallery.append(prev,next)}
  }else{let empty=add('div',null,'visitor-no-photo');empty.append(add('span','▧'),add('strong','Fotoğraflar henüz eklenmedi'));gallery.append(empty)}
  root.append(gallery);
- const identity=add('section',null,'visitor-identity');const title=add('div');title.append(add('small',d.hotel_type||'Otel','visitor-type'),add('h1',b.name));
+ const identity=add('section',null,'visitor-identity');const title=add('div');title.append(add('small',(preview?'':'GEZİTR İŞLETMESİ · ')+(d.hotel_type||'Otel'),'visitor-type'),add('h1',b.name));
  const addr=text(d.address)||[b.locations?.district,b.locations?.province].filter(Boolean).join(', ');
  if(addr)title.append(add('p','📍 '+addr,'visitor-address'));
  if(b.tourism_certificate)title.append(add('small','Turizm belge no: '+b.tourism_certificate,'visitor-certificate'));
@@ -43,7 +44,7 @@ function renderProfile(root,b,d){
  const contact=add('div',null,'visitor-actions');
  const reach=()=>{if(preview)return;location.href=message};
  const catalogueAction=(type)=>{if(!preview)location.href='../?view=hotels&hotel='+encodeURIComponent(b.id)+'&action='+type};
- contact.append(action('Planıma ekle',()=>catalogueAction('plan')),action('Müsaitlik sor',reach,'primary'),action('Karşılaştır',()=>catalogueAction('compare')),action('Mesaj gönder',reach));
+ const quick=(icon,label,fn,cls)=>{const b=action('',fn,cls);b.append(add('span',icon,'visitor-action-icon'),add('small',label));return b};contact.append(quick('▣','Planıma ekle',()=>catalogueAction('plan')),quick('▤','Müsaitlik sor',reach,'primary'),quick('◉','Mesaj gönder',reach),quick('⇄','Karşılaştır',()=>catalogueAction('compare')));
  if(preview)contact.querySelectorAll('button').forEach(x=>x.disabled=true);
  root.append(contact);
  const tabs=add('nav',null,'visitor-tabs');tabs.setAttribute('role','tablist');tabs.setAttribute('aria-label','Otel bilgileri');
@@ -55,10 +56,10 @@ function renderProfile(root,b,d){
  const empty=(p,t)=>p.append(add('p',t,'muted'));
  const para=(p,t)=>{if(text(t))p.append(add('p',text(t),'visitor-copy'))};
  const gen=page('Genel Bakış');heading(gen,'Olanaklar');
- if(d.features?.length){const chips=add('div',null,'visitor-features');d.features.forEach(v=>chips.append(add('span','✓ '+v)));gen.append(chips)}else empty(gen,'Olanaklar henüz eklenmedi.');
+ if(d.features?.length){const groups=[['Oda olanakları',/klima|oda servisi|aile odası|televizyon/i],['Yeme içme',/kahvaltı|restoran|bar/i],['Spor ve aktiviteler',/havuz|spa|plaj|denize/i]];const remaining=d.features.slice();for(const [name,pattern] of groups){const matched=remaining.filter(v=>pattern.test(v));if(!matched.length)continue;const h=add('h3',name,'visitor-subtitle'),chips=add('div',null,'visitor-features');matched.forEach(v=>{chips.append(add('span','✓ '+v));remaining.splice(remaining.indexOf(v),1)});gen.append(h,chips)}if(remaining.length){const chips=add('div',null,'visitor-features');remaining.forEach(v=>chips.append(add('span','✓ '+v)));gen.append(add('h3','Genel olanaklar','visitor-subtitle'),chips)}}else empty(gen,'Olanaklar henüz eklenmedi.');
  const prices=(d.rooms||[]).map(r=>Number(r.price)).filter(n=>Number.isFinite(n)&&n>0);
  if(prices.length){const price=add('div',null,'visitor-price');price.append(add('small','Gecelik başlangıç fiyatı'),add('strong',Math.min(...prices).toLocaleString('tr-TR')+' TL'),add('small','Bilgi amaçlı, müsaitlik tesisten öğrenilir.'));gen.append(price)}
- heading(gen,'Konum');if(addr)para(gen,addr);gen.append(actionLink('Haritada gör',map));
+ heading(gen,'Konum ve yakın çevre');if(addr){const frame=add('iframe',null,'visitor-map');frame.title=b.name+' harita';frame.loading='lazy';frame.src='https://maps.google.com/maps?q='+encodeURIComponent([b.name,addr].join(' '))+'&z=15&output=embed';gen.append(frame);para(gen,addr)}gen.append(actionLink('Haritada gör',map));
  const room=page('Odalar');heading(room,'Oda seçenekleri');const grid=add('div',null,'visitor-room-grid');
  for(const r of d.rooms||[]){const card=add('article',null,'visitor-room');const pic=imageUrl(r.photo,preview);if(pic)card.append(picture(pic,r.name||'Oda'));const info=add('div');info.append(add('h3',r.name||'Oda'));if(r.capacity)info.append(add('small',r.capacity+' kişi','muted'));para(info,r.description);if(Number(r.price)>0)info.append(add('strong',Number(r.price).toLocaleString('tr-TR')+' TL / gece','visitor-room-price'));card.append(info);grid.append(card)}
  if(grid.children.length)room.append(grid);else empty(room,'Oda bilgileri henüz eklenmedi.');
@@ -73,6 +74,6 @@ function renderProfile(root,b,d){
  const note=add('p','Rezervasyon ve ödeme doğrudan işletme ile yapılır.','visitor-note');root.append(note);
  const bottom=add('nav',null,'visitor-bottom');bottom.setAttribute('aria-label','Otel iletişim menüsü');
  const item=(icon,label,href)=>{const a=href?link('',href,'visitor-bottom-item'):action('',()=>{},'visitor-bottom-item');if(!href)a.disabled=true;a.append(add('span',icon),add('small',label));return a};
- bottom.append(item('☎','Ara',phone?'tel:'+phone:null),item('◉','WhatsApp',wa?'https://wa.me/'+wa:null),item('⌂','Otellere dön','../?view=hotels'),item('➤','Yol tarifi','https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent([b.name,addr].join(' '))),item('✉','Mesaj',preview?null:message));
+ bottom.append(item('☎','Ara',phone?'tel:'+phone:null),item('◉','WhatsApp',wa?'https://wa.me/'+wa:null),item('⌂','Otellere dön','../?view=hotels'),item('➤','Yol tarifi','https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent([b.name,addr].join(' '))),(()=>{const card=action('',()=>{},'visitor-bottom-item');card.append(add('span','▣'),add('small','Dijital Kart'));card.onclick=()=>{if(preview)return;const dlg=add('dialog',null,'visitor-digital');dlg.append(add('h2',b.name),add('p',addr||''));if(phone)dlg.append(actionLink('Telefon: '+phone,'tel:'+phone));if(wa)dlg.append(actionLink('WhatsApp','https://wa.me/'+wa));dlg.append(actionLink('Mesaj gönder',message),action('Kapat',()=>dlg.close()));dlg.addEventListener('close',()=>dlg.remove());document.body.append(dlg);dlg.showModal()};if(preview)card.disabled=true;return card})());
  root.append(bottom);
 }
