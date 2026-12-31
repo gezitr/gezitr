@@ -142,7 +142,9 @@
       observer = new MutationObserver(schedule);
       for (const id of ['items','listTop','turkey','main','back']) {
         const node = $(id); if (!node) continue;
-        observer.observe(node, {childList:true,subtree:id==='items'||id==='listTop',attributes:id!=='items'&&id!=='listTop',attributeFilter:['hidden','class']});
+        const options = {childList:true,subtree:id==='items'||id==='listTop'};
+        if (id!=='items' && id!=='listTop') { options.attributes=true; options.attributeFilter=['hidden','class']; }
+        observer.observe(node, options);
       }
       observer.observe(document.body,{attributes:true,attributeFilter:['class']});
       refresh();
