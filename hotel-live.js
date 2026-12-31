@@ -11,7 +11,7 @@
  const clean=v=>String(v??'').replace(/[<>&"'\x00-\x1f]/g,' ').trim();
  const https=v=>{try{const u=new URL(v);return u.protocol==='https:'&&!/[<>"'\x00-\x1f]/.test(u.href)?u.href:''}catch{return ''}};
  const safeId=uuid=>{let h=2166136261;for(const c of uuid){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return 1000000000+(h>>>0)%1000000000};
- const url=b=>'./otel/?id='+encodeURIComponent(b.businessId);
+ const url=b=>'./otel/?id='+encodeURIComponent(b.businessId)+'&v=6';
  const real=id=>known.get(Number(id));
  function adapter(b){
   const d=(Array.isArray(b.hotel_content)?b.hotel_content[0]:b.hotel_content)||{};
@@ -41,7 +41,18 @@
  }
  const oldOpen=openItem;openItem=function(id){const b=real(id);if(b){location.href=url(b);return}return oldOpen.apply(this,arguments)};
  const oldProfile=showProfile;showProfile=function(id){const b=real(id);if(b){location.href=url(b);return}return oldProfile.apply(this,arguments)};
- const oldPreview=g34preview;g34preview=function(id,i){const b=real(id);if(b&&!b.realPhotos){location.href=url(b);return}return oldPreview.apply(this,arguments)};
+ const oldPreview=g34preview;g34preview=function(id,i=0){
+  const b=real(id),result=oldPreview.call(this,Number(id),i);
+  const d=document.getElementById('g34preview');if(!d)return result;
+  d.classList.toggle('gt-live-preview',!!b);d.classList.toggle('gt-no-photo',!!b&&!b.realPhotos);
+  if(!b)return result;
+  // Native quick preview, including the real placeholder when no photo exists.
+  const body=d.querySelector('.g34body'),details=d.querySelector('.g34actions');
+  if(b.address){const address=document.createElement('p');address.className='gt-preview-address';address.textContent=b.address;body.querySelector('h2')?.after(address)}
+  if(!b.realPhotos){const note=document.createElement('small');note.className='muted gt-preview-note';note.textContent='Tesise ait fotoğraflar henüz eklenmedi.';body.insertBefore(note,details);d.querySelectorAll('.g34track img,.g34thumbs img').forEach(img=>img.alt='Fotoğraflar henüz eklenmedi.')}
+  const actions=details?.querySelectorAll('button');if(actions?.length>=4){actions[2].onclick=()=>{d.close();g44open([b.id])};actions[3].onclick=()=>{d.close();location.href=url(b)}}
+  return result
+ };
  const oldContact=g44open;g44open=function(ids){const rows=ids.map(real);if(rows.length&&rows.every(Boolean)){
   const d=v137dialog('gtLiveContact',rows.length===1?'Müsaitlik sor':'Tesislerle iletişim');
   v137note(d,'Rezervasyon ve ödeme doğrudan işletmeyle yapılır.');
@@ -77,10 +88,13 @@
  .v112hotel .gt-listed{font-size:10px!important;color:#176bbd!important;font-weight:700;margin:3px 0!important}
  html.v94dark .v112hotel .gt-listed{color:#a7d6ff!important}
  .gt-real-hotel .g43tour:disabled{opacity:.5;cursor:default}.gt-real-hotel .g64video,.gt-real-hotel .gtrBadge{display:none!important}
+ #g34preview.gt-no-photo .g34prev,#g34preview.gt-no-photo .g34next,#g34preview.gt-no-photo .g34count,#g34preview.gt-no-photo .g34thumbs{display:none!important}
+ #g34preview.gt-live-preview .gt-preview-address{font-size:12px;color:inherit;margin:4px 0;opacity:.8}
+ #g34preview.gt-live-preview .gt-preview-note{display:block;margin:6px 0 12px}
  #gtLiveContact{width:min(94vw,510px);max-height:85dvh;border:0;border-radius:16px;padding:16px;background:var(--card,#fff);color:var(--text,#17324b)}
  #gtLiveContact::backdrop{background:#0009}#gtLiveContact header{display:flex;align-items:center;justify-content:space-between;gap:8px}#gtLiveContact header h2{font-size:20px;margin:0}
  `;document.head.append(css);
  // Open a direct back link from the detail page in the native hotel list.
- if(new URLSearchParams(location.search).get('view')==='hotels'){try{enterCity(0);history.replaceState(null,'',location.pathname+location.hash)}catch{}}
+ if(new URLSearchParams(location.search).get('view')==='hotels'){try{enterCity(0);history.replaceState(null,'',location.pathname+'?v=6'+location.hash)}catch{}}
  load();window.addEventListener('focus',load);setInterval(()=>{if(cat===0&&!document.hidden)load()},30000);
 })();
