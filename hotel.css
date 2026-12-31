@@ -31,3 +31,23 @@
 .visitor-similar{width:100%;display:flex;justify-content:center;background:#fff;border:1px solid #dce5ef;color:var(--ink);font-weight:500;margin:5px 0;padding:10px;border-radius:9px;text-decoration:none}
 .visitor-experiences{border:1px solid #8298ad66;border-radius:12px;padding:10px;background:transparent;margin:18px 0 8px}.visitor-experiences summary{font-weight:700;cursor:pointer;padding:5px;font-size:14px}.visitor-experiences>button{width:100%;margin-top:8px}.visitor-experiences .muted{font-size:12px;margin:8px 0}.visitor-experience{padding:10px;border:1px solid #dce5ef;border-radius:9px;margin:8px 0;overflow-wrap:anywhere}.visitor-experience small{display:block}.visitor-experience p{white-space:pre-wrap}.visitor-experience-form{display:grid;gap:8px;margin-top:8px}.feature-editor-heading{font-size:15px;margin:18px 0 8px}.custom-feature label{min-width:0}.custom-feature select{min-width:130px}
 @media(max-width:700px){.visitor-map{height:230px}.visitor-features .visitor-feature-tile{min-height:40px}.visitor-nearroute{padding:10px 8px}.visitor-tabs{gap:12px}.custom-feature label{flex:1 1 120px}}
+
+/* Original GeziTR action/communication menus (v49 and g164), not Unicode glyphs. */
+.hotel-visitor .visitor-actions{gap:0;margin:12px 0 24px;border:1px solid #8298ad55;border-radius:12px;box-shadow:none}
+.hotel-visitor .visitor-actions button{min-height:58px;min-width:0;padding:6px 2px;gap:4px;box-shadow:none;font-weight:400}
+.hotel-visitor .visitor-actions button+button{border-left:1px solid #8298ad55!important}
+.hotel-visitor .visitor-actions svg{width:21px;height:21px;flex:none;display:block}
+.hotel-visitor .visitor-actions button small{font-size:11px;font-weight:400;line-height:1.2}
+.hotel-visitor .visitor-bottom{width:100%;max-width:none;gap:0;padding:6px 4px calc(6px + env(safe-area-inset-bottom));border:0;border-top:1px solid #8293a355;border-radius:0;box-shadow:none;background:#fff}
+.hotel-visitor .visitor-bottom .visitor-bottom-item{flex-direction:column;gap:4px;width:100%;min-height:54px;margin:0;padding:4px 2px;border:0;border-radius:0;box-shadow:none;color:#1769af;background:transparent;font-weight:400;font-size:clamp(9px,2.6vw,12px);line-height:1.15;text-align:center}
+.hotel-visitor .visitor-bottom .visitor-bottom-item+.visitor-bottom-item{border-left:1px solid #8293a355}
+.hotel-visitor .visitor-bottom .visitor-bottom-item:nth-child(3){background:#1769af;color:#fff;border-radius:9px}
+.hotel-visitor .visitor-bottom svg{width:24px;height:24px;flex:none;display:block}
+.hotel-visitor .visitor-bottom-item small{font-size:inherit;white-space:normal;color:inherit;font-weight:inherit}
+.hotel-visitor .visitor-actions button:focus-visible,.hotel-visitor .visitor-bottom-item:focus-visible{outline:2px solid #f59e0b;outline-offset:-3px}
+@media(min-width:1024px) and (hover:hover) and (pointer:fine){
+ .hotel-visitor .visitor-bottom{width:min(940px,100%);border-radius:13px 13px 0 0}
+ .hotel-visitor .visitor-bottom .visitor-bottom-item{flex-direction:row;gap:7px;min-height:43px}
+}
+.preview-dialog .hotel-visitor .visitor-bottom{max-width:100%;width:100%;left:auto;right:auto;transform:none;position:sticky;bottom:0}
+@media(max-width:700px){.hotel-visitor .visitor-actions{margin-bottom:12px}.hotel-visitor .visitor-actions button{min-height:58px}}

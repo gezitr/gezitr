@@ -16,6 +16,18 @@ function featureCategory(f,d){const override=d.feature_groups?.[f];return featur
 function defaultNearby(b){return (b.locations?.district==='Merkez'&&b.locations?.province==='Çanakkale')||(!b.locations&&/Çanakkale\s+Merkez/i.test(b.address||''))?['Feribot İskelesi','Truva Atı','Çanakkale Havalimanı','Otogar'].map(name=>({name,destination:name+', Çanakkale',note:''})):[]}
 function baseContent(b){return {description:b.description||'',phone:b.phone||'',whatsapp:b.whatsapp||'',email:b.email||'',website:b.website||'',address:b.address||'',hotel_type:'Otel',features:[],feature_groups:{},nearby:defaultNearby(b),photos:[],rooms:[],campaigns:[],check_in:'14:00',check_out:'12:00',rules:''}}
 async function relatedHotels(b){if(!b.location_id)return [];try{return await query(ht.from('businesses').select('id,name').eq('location_id',b.location_id).eq('category_id',1).eq('status','published').not('tourism_certificate','is',null).neq('tourism_certificate','').neq('id',b.id).order('name').limit(5))}catch{return []}}
+/* Original GeziTR v47/v49/v53 menu artwork, shared by all hotel profiles. */
+const hotelMenuPaths={
+ plan:'<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2h6v2m-3 5v8m-4-4h8"/>',
+ offer:'<path d="M6 3h9l4 4v14H6zM14 3v5h5M9 12h7m-7 4h7"/>',
+ message:'<path d="M20 11a8 8 0 0 1-8 8H4l2-4a8 8 0 1 1 14-4Z"/><path d="M8 10h8m-8 4h5"/>',
+ compare:'<path d="M4 7h15l-4-4m4 4-4 4M20 17H5l4-4m-4 4 4 4"/>',
+ phone:'<path d="M7 3H4a1 1 0 0 0-1 1c0 9 8 17 17 17a1 1 0 0 0 1-1v-3l-5-2-2 2a14 14 0 0 1-7-7l2-2z"/>',
+ back:'<path d="m12 5-7 7 7 7M5 12h14"/>',
+ map:'<path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2"/>',
+ card:'<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8" cy="11" r="2"/><path d="M5 16h6m3-6h4m-4 4h4"/>'
+};
+function hotelMenuIcon(name){const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');for(const [key,value] of Object.entries({viewBox:'0 0 24 24',fill:'none',stroke:'currentColor','stroke-width':'1.7','stroke-linecap':'round','stroke-linejoin':'round','aria-hidden':'true',focusable:'false'}))svg.setAttribute(key,value);svg.innerHTML=hotelMenuPaths[name]||'';return svg}
 /* Shared visitor template: both the hotel owner preview and public page use this. */
 function renderProfile(root,b,d,related=[]){
  root.replaceChildren();root.classList.add('hotel-visitor');
@@ -48,7 +60,7 @@ function renderProfile(root,b,d,related=[]){
  const contact=add('div',null,'visitor-actions');
  const reach=()=>{if(preview)return;location.href=message};
  const catalogueAction=(type)=>{if(!preview)location.href='../?view=hotels&hotel='+encodeURIComponent(b.id)+'&action='+type};
- const quick=(icon,label,fn,cls)=>{const b=action('',fn,cls);b.append(add('span',icon,'visitor-action-icon'),add('small',label));return b};contact.append(quick('▣','Planıma ekle',()=>catalogueAction('plan')),quick('▤','Müsaitlik sor',reach,'primary'),quick('◉','Mesaj gönder',reach),quick('⇄','Karşılaştır',()=>catalogueAction('compare')));
+ const quick=(icon,label,fn,cls)=>{const b=action('',fn,cls);b.append(hotelMenuIcon(icon),add('small',label));return b};contact.append(quick('plan','Planıma Ekle',()=>catalogueAction('plan')),quick('offer','Müsaitlik sor',reach,'primary'),quick('message','Mesaj Gönder',reach),quick('compare','Karşılaştır',()=>catalogueAction('compare')));
  if(preview)contact.querySelectorAll('button').forEach(x=>x.disabled=true);
  root.append(contact);
  const tabs=add('nav',null,'visitor-tabs');tabs.setAttribute('role','tablist');tabs.setAttribute('aria-label','Otel bilgileri');
@@ -82,7 +94,7 @@ function renderProfile(root,b,d,related=[]){
  select(0);
  const note=add('p','Rezervasyon ve ödeme doğrudan işletme ile yapılır.','visitor-note');root.append(note);
  const bottom=add('nav',null,'visitor-bottom');bottom.setAttribute('aria-label','Otel iletişim menüsü');
- const item=(icon,label,href)=>{const a=href?link('',href,'visitor-bottom-item'):action('',()=>{},'visitor-bottom-item');if(!href)a.disabled=true;a.append(add('span',icon),add('small',label));return a};
- bottom.append(item('☎','Ara',phone?'tel:'+phone:null),item('◉','WhatsApp',wa?'https://wa.me/'+wa:null),item('⌂','Otellere dön','../?view=hotels'),item('➤','Yol tarifi','https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent([b.name,addr].join(' '))),(()=>{const card=action('',()=>{},'visitor-bottom-item');card.append(add('span','▣'),add('small','Dijital Kart'));card.onclick=()=>{if(preview)return;const dlg=add('dialog',null,'visitor-digital');dlg.append(add('h2',b.name),add('p',addr||''));if(phone)dlg.append(actionLink('Telefon: '+phone,'tel:'+phone));if(wa)dlg.append(actionLink('WhatsApp','https://wa.me/'+wa));dlg.append(actionLink('Mesaj gönder',message),action('Kapat',()=>dlg.close()));dlg.addEventListener('close',()=>dlg.remove());document.body.append(dlg);dlg.showModal()};if(preview)card.disabled=true;return card})());
+ const item=(icon,label,href)=>{const a=href?link('',href,'visitor-bottom-item'):action('',()=>{},'visitor-bottom-item');if(!href)a.disabled=true;a.append(hotelMenuIcon(icon),add('small',label));return a};
+ bottom.append(item('phone','Ara',phone?'tel:'+phone:null),item('message','WhatsApp',wa?'https://wa.me/'+wa:null),item('back','Otellere Dön','../?view=hotels'),item('map','Yol Tarifi','https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent([b.name,addr].join(' '))),(()=>{const card=action('',()=>{},'visitor-bottom-item');card.append(hotelMenuIcon('card'),add('small','Dijital Kart'));card.onclick=()=>{if(preview)return;const dlg=add('dialog',null,'visitor-digital');dlg.append(add('h2',b.name),add('p',addr||''));if(phone)dlg.append(actionLink('Telefon: '+phone,'tel:'+phone));if(wa)dlg.append(actionLink('WhatsApp','https://wa.me/'+wa));dlg.append(actionLink('Mesaj gönder',message),action('Kapat',()=>dlg.close()));dlg.addEventListener('close',()=>dlg.remove());document.body.append(dlg);dlg.showModal()};if(preview)card.disabled=true;return card})());
  root.append(bottom);
 }
