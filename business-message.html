@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>İşletmeye mesaj gönder | GeziTR</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f6fa;color:#18334d;font:16px system-ui}.wrap{max-width:650px;margin:5vh auto;padding:18px}.card{background:#fff;border:1px solid #e0e7ef;border-radius:18px;padding:24px;box-shadow:0 8px 30px #193b5b0a}.brand{font-weight:850;color:#123d60;font-size:22px;margin-bottom:20px}h1{font-size:25px;margin:0 0 8px}p{color:#637387;font-size:14px}label{display:block;font-size:13px;font-weight:650;margin:14px 0 6px}input,textarea{width:100%;padding:13px;border:1px solid #d6e0ea;border-radius:10px;font:inherit}textarea{min-height:130px}button{margin-top:16px;background:#176bbd;color:#fff;border:0;border-radius:10px;padding:13px 18px;font:inherit;cursor:pointer}.notice{padding:12px;border-radius:10px;background:#fff0f0;color:#a52b2b;margin-top:14px}.success{background:#eaf7ef;color:#176b3a}button:disabled{opacity:.6}
+</style></head><body><main class="wrap"><section class="card"><div class="brand">GEZİTR</div><h1 id="businessName">İşletmeye mesaj gönder</h1><p>Mesajınız doğrudan işletmenin GeziTR yönetim paneline iletilir.</p><form id="messageForm"><label>Adınız soyadınız</label><input name="sender_name" required maxlength="160"><label>E-posta</label><input name="sender_email" type="email" required maxlength="254"><label>Telefon</label><input name="sender_phone" maxlength="40"><label>Konu</label><input name="subject" maxlength="180" value="GeziTR üzerinden bilgi talebi"><label>Mesajınız</label><textarea name="message" required maxlength="5000"></textarea><button type="submit" id="sendButton">Mesajı gönder</button><div id="result"></div></form></section></main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script>
+(function(){
+const db=window.supabase.createClient('https://rycgvqlzsngyhoguqfkh.supabase.co','sb_publishable_evT_gS20ASkjbnBA5EZN6Q_w7heSkdA');
+const params=new URLSearchParams(location.search),slug=params.get('slug'),id=params.get('id'),name=document.getElementById('businessName'),form=document.getElementById('messageForm'),result=document.getElementById('result'),button=document.getElementById('sendButton');
+let business=null;
+function fail(t){result.className='notice';result.textContent=t;button.disabled=true}
+(async()=>{if(!slug&&!id){fail('İşletme bağlantısı eksik.');return}
+let q=db.from('businesses').select('id,name').eq('status','published');q=id?q.eq('id',id):q.eq('slug',slug);let r=await q.maybeSingle();if(r.error||!r.data){fail('İşletme bulunamadı veya şu anda yayında değil.');return}business=r.data;name.textContent=business.name+' işletmesine mesaj gönder';
+})();
+form.addEventListener('submit',async e=>{e.preventDefault();if(!business)return;button.disabled=true;result.className='';result.textContent='Gönderiliyor…';let f=new FormData(form);let r=await db.from('business_messages').insert({business_id:business.id,sender_name:String(f.get('sender_name')).trim(),sender_email:String(f.get('sender_email')).trim(),sender_phone:String(f.get('sender_phone')).trim(),subject:String(f.get('subject')).trim()||'GeziTR mesajı',message:String(f.get('message')).trim(),status:'new'});if(r.error){result.className='notice';result.textContent='Mesaj gönderilemedi. Lütfen tekrar deneyin.';button.disabled=false;return}result.className='notice success';result.textContent='Mesajınız işletmeye iletildi. Teşekkür ederiz.';form.reset();button.disabled=false;
+});
+})();
+</script></body></html>
