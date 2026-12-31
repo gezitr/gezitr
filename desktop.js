@@ -98,7 +98,7 @@
     const photo = card.querySelector('.v112photo,.g108photo,.g125photo,.g154photo,:scope > img');
     const originals = [...new Set([...card.querySelectorAll('.v112actions button,.g42right button,.g111actions button,.g123actions button,.g154actions button,.g129actions button,.actions button')])].filter(b => !b.closest('.gt170-card-actions') && !b.disabled);
     const title = b => (b.textContent.trim() || b.getAttribute('aria-label') || b.title || '').trim();
-    const primary = originals.find(b => /^(?:firmayı\s+|oteli\s+|işletmeyi\s+)?incele$/i.test(title(b).replace(/^[^\p{L}]+/u,''))) || originals.find(b => b.dataset.act === 'open');
+    const primary = originals.find(b => /^(?:firmayı\s+|oteli\s+|işletmeyi\s+)?incele$/.test(title(b).replace(/^[^\p{L}]+/u,'').toLocaleLowerCase('tr'))) || originals.find(b => b.dataset.act === 'open');
     if (!info || !photo || !primary) return;
     const previous = cardState.get(card);
     if (previous?.primary === primary && previous.bar.isConnected) return;
