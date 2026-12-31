@@ -1,166 +1,177 @@
-/* GeziTR V169 — desktop enhancement. No rules apply to the mobile layout. */
+/* GeziTR V170 — original desktop presentation. Mobile stays on the original V168 layout. */
 @media (min-width: 1024px) and (hover: hover) and (pointer: fine) {
-  :root {
-    --gt-desktop-rail: 168px;
-    --gt-desktop-gutter: 24px;
-    --gt-desktop-surface: #fff;
-    --gt-desktop-border: #dce5ee;
-    --gt-desktop-text: #18334d;
+  :root { --gt170-bg:#f8fafc; --gt170-card:#fff; --gt170-ink:#183349; --gt170-sub:#526579; --gt170-line:#dfe6ed; --gt170-blue:#176bbd; --gt170-round:16px; }
+  html.v94dark { --gt170-bg:#101e2e; --gt170-card:#1b2b40; --gt170-ink:#e8f1fc; --gt170-sub:#b7c8da; --gt170-line:#405267; --gt170-blue:#7fc5ff; }
+  html.gt170 body { background:var(--gt170-bg)!important; color:var(--gt170-ink)!important; }
+  /* Single top navigation line; existing controls and event handlers are retained. */
+  html.gt170 body:not(.profile-open):not(.g85community):is(.turkey-mode,:has(#main:not([hidden]))) #portalNav.portalnav {
+    position:absolute!important; inset:19px max(184px,calc((100% - 1180px)/2 + 172px)) auto auto!important;
+    display:flex!important; grid-template-columns:none!important; width:auto!important; height:auto!important; gap:5px!important;
+    background:transparent!important; border:0!important; border-radius:0!important; box-shadow:none!important; padding:0!important;
   }
-  html.v94dark {
-    --gt-desktop-surface: #1b2b40;
-    --gt-desktop-border: #38485b;
-    --gt-desktop-text: #e8f1fc;
+  html.gt170 body:not(.profile-open):not(.g85community):is(.turkey-mode,:has(#main:not([hidden]))) #portalNav.portalnav>button,
+  html.gt170 body:not(.profile-open):not(.g85community):is(.turkey-mode,:has(#main:not([hidden]))) #portalNav.portalnav>#silNav {
+    display:flex!important; align-items:center!important; justify-content:center!important; flex-direction:row!important; gap:5px!important;
+    grid-column:auto!important; grid-row:auto!important; order:0!important; width:auto!important; min-width:0!important; min-height:40px!important;
+    padding:8px 10px!important; margin:0!important; border:0!important; border-radius:8px!important; background:transparent!important;
+    color:var(--gt170-ink)!important; font-size:13px!important; font-weight:600!important; white-space:nowrap!important; box-shadow:none!important;
   }
-  /* Only the ordinary home and results screens use the desktop navigation rail. */
-  body.turkey-mode:not(.profile-open):not(.g85community) #portalNav.portalnav,
-  body:not(.turkey-mode):has(#main:not([hidden])):not(.profile-open):not(.g85community) #portalNav.portalnav {
-    position: fixed!important;
-    inset: 88px auto auto 16px!important;
-    width: calc(var(--gt-desktop-rail) - 16px)!important;
-    height: auto!important;
-    display: grid!important;
-    grid-template-columns: minmax(0, 1fr)!important;
-    grid-auto-rows: auto!important;
-    padding: 8px!important;
-    gap: 5px!important;
-    border: 1px solid var(--gt-desktop-border)!important;
-    border-radius: 16px!important;
-    background: var(--gt-desktop-surface)!important;
-    box-shadow: 0 8px 25px #193b5d0c!important;
+  html.gt170 #portalNav.portalnav>button:hover { background:#176bbd10!important; }
+  html.gt170 #portalNav.portalnav>button:focus-visible { outline:2px solid var(--gt170-blue); outline-offset:2px; }
+  html.gt170 #portalNav.portalnav>button .navglyph { width:17px!important; height:17px!important; flex:none!important; }
+  html.gt170 #portalNav.portalnav>button svg { width:17px!important; height:17px!important; }
+  html.gt170 #portalNav.portalnav>#silNav .navglyph { width:20px!important; height:20px!important; }
+  html.gt170 #portalNav.portalnav>#silNav .navglyph svg { width:15px!important; height:15px!important; }
+  html.gt170 #turkey,html.gt170 #main,html.gt170 body>header {
+    width:calc(100% - 64px)!important; max-width:1180px!important; box-sizing:border-box!important; margin-left:auto!important; margin-right:auto!important;
   }
-  body.turkey-mode:not(.profile-open):not(.g85community) #portalNav.portalnav>button,
-  body:not(.turkey-mode):has(#main:not([hidden])):not(.profile-open):not(.g85community) #portalNav.portalnav>button {
-    grid-row: auto!important; grid-column: 1!important; order: 0!important;
-    width: 100%!important; min-width: 0!important; min-height: 47px!important;
-    display: flex!important; flex-direction: row!important; gap: 9px!important;
-    align-items: center!important; justify-content: flex-start!important;
-    border-radius: 10px!important; padding: 10px 8px!important;
-    font-size: 12px!important; text-align: left!important; white-space: nowrap!important;
-    line-height: 1.3!important;
+  html.gt170 #turkey { padding:0 0 38px!important; min-height:0!important; }
+  html.gt170 #turkey>.th-top,html.gt170 body>header {
+    height:78px!important; padding:12px 0!important; margin:0 auto 24px!important; border-bottom:1px solid var(--gt170-line)!important;
+    box-sizing:border-box!important; align-items:center!important; background:var(--gt170-bg)!important;
   }
-  body.turkey-mode:not(.profile-open) #portalNav.portalnav>#silNav {
-    grid-column: 1!important; grid-row: auto!important; width: 100%!important;
-    min-height: 47px!important; flex-direction: row!important; justify-content: flex-start!important;
-    align-items: center!important; gap: 9px!important; padding: 8px!important;
+  html.gt170 #turkey>.th-top strong img,html.gt170 body>header img { max-width:145px!important; max-height:48px!important; object-fit:contain!important; }
+  html.gt170 #turkey>.th-top>.v94theme,html.gt170 body>header .v94theme { min-width:34px!important; width:34px!important; height:34px!important; }
+  html.gt170 #turkey>.th-top { justify-content:flex-start!important; }
+  html.gt170 #turkey>.th-top strong { margin-right:auto!important; }
+  html.gt170 #turkey>.th-top>button { flex:none!important; }
+  html.gt170 #turkey>.th-top>button:not(.v94theme) { max-width:125px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:12px!important; }
+  /* National home: one wide destination scene, left-aligned headline, focused search below. */
+  html.gt170 #turkey.v87national .v87entry {
+    display:grid!important; grid-template-columns:minmax(0,1fr); grid-template-rows:72px 67px 42px 117px auto auto auto auto auto;
+    width:100%!important; max-width:none!important; margin:0 auto!important; padding:0!important;
+    text-align:left!important; position:relative; gap:0!important; align-items:start;
   }
-  body.gtrFloatRoom:not(.profile-open):not(.g85community) #v136float {
-    position: fixed!important; inset: 430px auto auto 16px!important;
-    width: calc(var(--gt-desktop-rail) - 16px)!important; min-height: 39px!important;
-    box-sizing: border-box!important; justify-content: center!important;
+  html.gt170 #turkey.v87national .v87entry>.v94hero {
+    grid-column:1; grid-row:1/5; height:298px!important; width:100%!important; margin:0!important;
+    border-radius:20px!important; min-height:0!important; position:relative; overflow:hidden; background:#17314b!important; box-shadow:none!important;
   }
-  #portalNav.portalnav>button:hover { background-color: #176bbd10!important; }
-  html.v94dark #portalNav.portalnav>button:hover { background-color: #253850!important; }
-  #portalNav.portalnav>button:focus-visible { outline: 2px solid #176bbd; outline-offset: 2px; }
-  body.turkey-mode:not(.profile-open):not(.g85community) #portalNav.portalnav>button>svg,
-  body:not(.turkey-mode):has(#main:not([hidden])):not(.profile-open):not(.g85community) #portalNav.portalnav>button>svg { width: 22px!important; height: 22px!important; flex-shrink: 0; }
-  body.turkey-mode #turkey, body:not(.turkey-mode):has(#main:not([hidden])) #main, body:not(.turkey-mode):has(#main:not([hidden]))>header {
-    width: calc(100% - var(--gt-desktop-rail) - 2 * var(--gt-desktop-gutter))!important;
-    max-width: 1360px!important;
-    margin-left: max(calc(var(--gt-desktop-rail) + var(--gt-desktop-gutter)), calc((100% + var(--gt-desktop-rail) - 1360px) / 2))!important;
-    margin-right: auto!important; box-sizing: border-box!important;
+  html.gt170 #turkey.v87national .v94hero::after { inset:0!important; background:linear-gradient(90deg,#10283cda 0%,#10283c96 34%,#10283c15 78%)!important; }
+  html.gt170 #turkey.v87national .v94hero .v94dots { right:24px!important; left:auto!important; bottom:16px!important; transform:none!important; }
+  html.gt170 #turkey.v87national .v87entry>h1 {
+    grid-column:1; grid-row:2; z-index:2; align-self:end; padding:0 40px!important; margin:0!important;
+    font-size:clamp(34px,3.25vw,45px)!important; line-height:1.13!important; font-weight:760!important; letter-spacing:-1px!important; color:#fff!important;
   }
-  body.turkey-mode #turkey { padding: 22px 0 32px!important; min-height: 0!important; }
-  body:not(.turkey-mode):has(#main:not([hidden])) #main { padding: 14px 0 60px!important; }
-  body:not(.turkey-mode):has(#main:not([hidden]))>header { padding: 18px 0 12px!important; }
-  #turkey>.th-top { padding: 6px 0 18px!important; border-bottom: 1px solid var(--gt-desktop-border); margin-bottom: 26px!important; }
-  #turkey>.th-top strong img, body:not(.turkey-mode):has(#main:not([hidden]))>header img { max-width: 178px!important; max-height: 54px!important; object-fit: contain; }
-  /* National landing page: original slideshow alongside the existing search. */
-  #turkey.v87national .v87entry {
-    width: 100%!important; max-width: none!important; padding: 0!important; margin: 0!important;
-    display: grid!important;
-    grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
-    column-gap: clamp(22px,3vw,48px); row-gap: 10px;
-    align-items: start; text-align: left;
+  html.gt170 #turkey.v87national .v87entry>p {
+    grid-row:3; grid-column:1; z-index:2; color:#eaf3fa!important; padding:8px 40px!important; text-align:left!important; font-size:15px!important; margin:0!important;
   }
-  #turkey.v87national .v87entry>.v94hero {
-    grid-column: 1; grid-row: 1 / span 6; height: 100%!important; min-height: 432px;
-    border-radius: 20px!important; margin: 0!important; align-self: stretch;
-    box-shadow: 0 15px 38px #12345017;
+  html.gt170 #turkey.v87national .v87entry>form {
+    grid-row:4; grid-column:1; z-index:3; align-self:end; width:calc(100% - 80px)!important; margin:0 auto -28px!important;
+    display:grid!important; grid-template-columns:1.05fr .95fr 1.05fr auto; gap:10px!important; align-items:end!important; 
+    border:1px solid var(--gt170-line)!important; border-radius:15px!important; padding:17px!important; background:var(--gt170-card)!important;
+    box-shadow:0 7px 24px #10283c20!important; box-sizing:border-box!important;
   }
-  #turkey.v87national .v94hero::after { inset: 70% 0 0; background: linear-gradient(transparent,#12283b62)!important; }
-  #turkey.v87national .v87entry>h1 { grid-column: 2; margin: 0!important; font-size: clamp(27px,2.7vw,38px)!important; line-height: 1.18; }
-  #turkey.v87national .v87entry>p { grid-column: 2; margin: 0 0 4px!important; text-align: left!important; font-size: 15px!important; line-height: 1.5; }
-  #turkey.v87national .v87entry>form {
-    grid-column: 2; display: grid!important; grid-template-columns: repeat(2,minmax(0,1fr));
-    gap: 12px!important; padding: 18px!important; border: 1px solid var(--gt-desktop-border)!important;
-    border-radius: 16px!important; box-shadow: 0 6px 22px #1234500c;
+  html.gt170 #turkey.v87national .v87entry form label { min-width:0; font-weight:600!important; color:var(--gt170-sub)!important; font-size:12px!important; }
+  html.gt170 #turkey.v87national .v87entry form select { margin:5px 0 0!important; min-height:43px!important; font-size:14px!important; border-radius:9px!important; background:var(--gt170-card)!important; color:var(--gt170-ink)!important; border-color:var(--gt170-line)!important; }
+  html.gt170 #turkey.v87national .v87entry form>.primary { min-height:43px!important; min-width:142px; margin:0!important; padding:10px 22px!important; border-radius:9px!important; }
+  html.gt170 #turkey.v87national .v87entry form>.v87gps { grid-column:1/-1; justify-self:start; min-height:24px!important; font-size:12px!important; padding:0 2px!important; margin:0!important; }
+  html.gt170 #turkey.v87national .v87entry>.v93trust { grid-row:5; grid-column:1; margin:50px 40px 9px!important; text-align:center; font-size:12px!important; color:var(--gt170-sub)!important; }
+  html.gt170 #gt170quick {
+    grid-row:6; display:grid!important; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; margin:12px 0 26px; 
   }
-  #turkey.v87national .v87entry form label { min-width: 0; font-size: 13px!important; }
-  #turkey.v87national .v87entry form select { width: 100%; min-height: 43px!important; padding: 8px 10px!important; font-size: 14px!important; }
-  #turkey.v87national .v87entry form>button { grid-column: 1 / -1; margin: 0!important; }
-  #turkey.v87national .v87entry form>.v87gps { min-height: 32px!important; padding: 3px!important; }
-  #turkey.v87national .v87entry>.v93trust { grid-column: 2; margin: 0!important; font-size: 12px!important; }
-  #turkey.v87national .v87entry>h3 { grid-column: 2; font-size: 17px!important; margin: 5px 0 0!important; }
-  #turkey.v87national .v87entry>.v87popular { grid-column: 2; margin: 0!important; gap: 8px!important; }
-  #turkey.v87national .v87popular button { min-height: 45px!important; font-size: 13px!important; padding: 10px 5px!important; }
-  #turkey.v87national .v87entry>.v89nationalfoot {
-    grid-column: 1 / -1; margin-top: 23px!important; border: 1px solid var(--gt-desktop-border);
-    border-radius: 16px!important; padding: 14px 18px!important; text-align: center;
+  html.gt170 #gt170quick button {
+    display:flex; align-items:center; gap:12px; padding:16px!important; min-height:71px!important; text-align:left; background:var(--gt170-card)!important;
+    color:var(--gt170-ink)!important; border:1px solid var(--gt170-line)!important; border-radius:13px!important; font-size:14px!important; font-weight:650; box-shadow:none;
   }
-  #turkey.v87national .v89nationalfoot .v87join { max-width: 450px; margin: 0 auto 6px; }
-  /* Regional dashboard: scenery + compact category navigation. */
-  body.turkey-mode #turkey:not(.v87national):not([hidden]) { display: grid!important; grid-template-columns: minmax(0, .88fr) minmax(0, 1.12fr); gap: 16px 22px; align-items:start; }
-  #turkey[hidden] { display: none!important; }
-  #turkey:not(.v87national)>.th-top { grid-column: 1/-1; margin-bottom: 4px!important; }
-  #turkey:not(.v87national)>.v85banner {
-    grid-column: 1; grid-row: 2; height: 100%!important; min-height: 335px!important; margin: 0!important;
-    align-self: stretch; border-radius: 20px!important;
+  html.gt170 #gt170quick button:hover { border-color:var(--gt170-blue)!important; color:var(--gt170-blue)!important; }
+  html.gt170 #gt170quick svg { flex:none; width:23px; height:23px; color:var(--gt170-blue); }
+  html.gt170 #gt170quick button>span:last-child { margin-left:auto; color:var(--gt170-sub); font-weight:400; }
+  html.gt170 #turkey.v87national .v87entry>h3 { grid-row:7; margin:0 0 10px!important; font-size:20px!important; color:var(--gt170-ink)!important; font-weight:700; }
+  html.gt170 #turkey.v87national .v87entry>.v87popular { grid-row:8; margin:0 0 25px!important; gap:12px!important; grid-template-columns:repeat(3,minmax(0,1fr)); }
+  html.gt170 #turkey.v87national .v87popular button { color:var(--gt170-ink)!important; background:var(--gt170-card)!important; border:1px solid var(--gt170-line)!important; min-height:44px!important; font-size:14px!important; text-align:left; padding:11px 16px!important; }
+  html.gt170 #turkey.v87national .v87popular button:hover { border-color:var(--gt170-blue)!important; }
+  html.gt170 #turkey.v87national .v87entry>.v89nationalfoot { grid-row:9; background:transparent!important; text-align:center; border-top:1px solid var(--gt170-line); border-radius:0!important; padding:15px 0 10px!important; margin:0!important; color:var(--gt170-sub)!important; }
+  html.gt170 #turkey.v87national .v89nationalfoot .v87join { width:auto!important; min-height:36px!important; padding:8px 16px!important; border:1px solid var(--gt170-line)!important; background:var(--gt170-card)!important; color:var(--gt170-blue)!important; font-weight:600; }
+  /* Region view: no phone-style stacked cards or sprawling photos. */
+  html.gt170 body.turkey-mode #turkey:not(.v87national):not([hidden]) { display:block!important; }
+  html.gt170 #turkey:not(.v87national)>.v85banner { height:235px!important; min-height:0!important; border-radius:18px!important; margin:0!important; }
+  html.gt170 #turkey:not(.v87national)>.searchhero {
+    margin:-24px 25px 18px!important; padding:21px!important; border-radius:15px!important; gap:8px!important; box-shadow:0 6px 22px #12334c10!important;
+    background:var(--gt170-card)!important; border-color:var(--gt170-line)!important;
   }
-  #turkey:not(.v87national)>.searchhero {
-    grid-column: 2; grid-row: 2; padding: 22px!important; margin: 0!important; gap: 10px!important;
-    border-radius: 20px!important; box-shadow: 0 8px 26px #1234500e!important;
+  html.gt170 #turkey:not(.v87national)>.searchhero h1 { font-size:26px!important; color:var(--gt170-ink)!important; }
+  html.gt170 #turkey:not(.v87national)>.searchhero>p { font-size:13px!important; color:var(--gt170-sub)!important; }
+  html.gt170 #turkey:not(.v87national) #searchCats { grid-template-columns:repeat(8,minmax(0,1fr))!important; gap:8px!important; }
+  html.gt170 #turkey:not(.v87national) #searchCats button { min-height:57px!important; height:57px!important; padding:4px!important; font-size:11px!important; border-radius:9px!important; }
+  html.gt170 #turkey:not(.v87national) #searchCats svg { width:23px!important; height:23px!important; }
+  html.gt170 #turkey:not(.v87national) #searchSubmit { max-width:240px; min-height:38px!important; border-radius:8px!important; }
+  html.gt170 #turkey .searchform { text-align:left!important; }
+  html.gt170 #turkey .gtrQuick.gtrNational { margin:4px 0!important; }
+  html.gt170 #turkey .q63grid { grid-template-columns:repeat(6,minmax(0,1fr))!important; gap:8px!important; }
+  html.gt170 #turkey .q63grid button { min-height:54px!important; padding:7px 3px!important; border-radius:9px!important; }
+  html.gt170 #turkey .q63grid svg { width:22px!important; height:22px!important; }
+  html.gt170 #turkey .v64links,html.gt170 #turkey .v64foot { background:transparent!important; color:var(--gt170-sub)!important; border-radius:0!important; padding:10px 0!important; }
+  html.gt170 #turkey .v64links { border-top:1px solid var(--gt170-line); }
+  /* List workspace: controls in a narrow left column, readable horizontal result cards. */
+  html.gt170 #main { padding:0 0 55px!important; }
+  html.gt170 #main.gt170-list { display:grid!important; grid-template-columns:224px minmax(0,1fr); grid-template-rows:auto auto; gap:14px 24px!important; align-items:start; }
+  html.gt170 #main.gt170-list[hidden] { display:none!important; }
+  html.gt170 #main.gt170-list>* { grid-column:1/-1; min-width:0; }
+  html.gt170 #main.gt170-list>#listTop { grid-row:1; grid-column:1/-1; position:static!important; top:auto!important; z-index:auto!important; padding:0!important; background:transparent!important; box-shadow:none!important; }
+  html.gt170 #main.gt170-list>#gt170filters { display:block!important; grid-column:1; grid-row:2; align-self:start; position:sticky; top:16px; }
+  html.gt170 #main.gt170-list>#items { grid-column:2; grid-row:2; margin:0!important; padding-top:0!important; gap:13px!important; }
+  html.gt170 #main.gt170-list #listTop>.listheading { margin:0 0 11px!important; padding:0!important; }
+  html.gt170 #listTop #heading { font-size:25px!important; font-weight:750!important; }
+  html.gt170 #listTop #listMap { background:var(--gt170-card)!important; color:var(--gt170-blue)!important; border:1px solid var(--gt170-line)!important; min-height:36px!important; padding:8px 12px!important; }
+  html.gt170 #main.gt170-list #listTop>#toolbar { display:none!important; }
+  html.gt170 #main.gt170-list :is(#v112views,#g107views,#g122views) { display:none!important; }
+  html.gt170 #main.gt170-list #g93assistant { background:var(--gt170-card)!important; color:var(--gt170-ink)!important; border:1px solid var(--gt170-line)!important; border-radius:9px!important; margin:0 0 8px!important; }
+  html.gt170 #main.gt170-list #g93toggle { color:var(--gt170-ink)!important; background:transparent!important; min-height:40px!important; padding:7px 12px!important; }
+  html.gt170 #main.gt170-list #g93toggle small { color:var(--gt170-sub)!important; }
+  html.gt170 #main.gt170-list #count { font-size:13px!important; margin:8px 0 0!important; color:var(--gt170-sub)!important; }
+  html.gt170 #gt170filters { background:var(--gt170-card); border:1px solid var(--gt170-line); border-radius:14px; padding:15px; box-sizing:border-box; color:var(--gt170-ink); }
+  html.gt170 #gt170filters h3 { margin:0 0 15px; font-size:17px; line-height:1.2; }
+  html.gt170 #gt170filters label { display:block; font-size:12px; font-weight:650; margin:0 0 13px; color:var(--gt170-sub); }
+  html.gt170 #gt170filters :is(input,select) { box-sizing:border-box; width:100%; min-width:0; font-size:13px!important; padding:9px!important; margin:5px 0 0!important; border-radius:8px!important; border:1px solid var(--gt170-line)!important; background:var(--gt170-card)!important; color:var(--gt170-ink)!important; }
+  html.gt170 #gt170filters button { width:100%; margin:5px 0!important; min-height:37px!important; font-size:13px!important; border-radius:8px!important; }
+  html.gt170 #gt170filters .gt170-secondary { background:transparent!important; border:1px solid var(--gt170-line)!important; color:var(--gt170-blue)!important; }
+  html.gt170 #gt170filters .gt170-filter-divider { border:0; border-top:1px solid var(--gt170-line); margin:12px 0; }
+  html.gt170 #main.gt170-list #items:is(.v112hotels,.g107food,.g122tour) { display:grid!important; grid-template-columns:minmax(0,1fr)!important; }
+  html.gt170 #main.gt170-list #items .gt170-card {
+    display:grid!important; grid-template-columns:minmax(184px,29%) minmax(0,1fr)!important; align-items:stretch!important;
+    border:1px solid var(--gt170-line)!important; border-radius:13px!important; background:var(--gt170-card)!important;
+    box-shadow:none!important; gap:0!important; min-height:170px!important; padding:0!important; overflow:hidden!important; box-sizing:border-box;
   }
-  #turkey:not(.v87national)>.searchhero h1 { font-size: clamp(22px,2.1vw,30px)!important; }
-  #turkey:not(.v87national)>.searchhero>p { font-size: 13px!important; }
-  #turkey:not(.v87national) #searchCats { grid-template-columns: repeat(4,minmax(0,1fr))!important; gap: 8px!important; }
-  #turkey:not(.v87national) #searchCats button { min-height: 67px!important; height: 67px!important; padding: 5px!important; font-size: 11px!important; }
-  #turkey:not(.v87national) #searchCats svg { width: 25px!important; height: 25px!important; }
-  #turkey #searchSubmit { min-height: 44px!important; }
-  #turkey .q63grid { grid-template-columns: repeat(3,minmax(0,1fr))!important; gap: 8px!important; }
-  #turkey .q63grid button { min-height: 56px!important; padding: 8px 4px!important; }
-  #turkey .q63grid span { margin-bottom: 3px!important; }
-  #turkey:not(.v87national)>:is(.v82home,.v64links,.v64foot,#thCities,#thCats,#thQuery) { grid-column: 1/-1; }
-  #turkey:not(.v87national)>.v64links { margin: 0!important; }
-  #turkey:not(.v87national)>.v64foot { margin-top: -16px!important; }
-  /* Results: actual list = horizontal rows, cards = three across, compact = two across. */
-  #main #listTop { border-radius: 14px; }
-  #main :is(#v112views,#g107views,#g122views) { max-width: 490px; margin: 10px 0 18px!important; }
-  #main #items { gap: 15px!important; align-items: start; }
-  #main #items.v112list { grid-template-columns: minmax(0,1fr)!important; }
-  #main #items.v112list .v112hotel {
-    display: grid!important; grid-template-columns: minmax(220px,31%) minmax(0,1fr)!important;
-    align-items: stretch!important; border-radius: 15px!important;
+  html.gt170 #main.gt170-list #items .gt170-card :is(.v112photo,.g108photo,.g125photo,.g154photo) { grid-column:1; grid-row:1; width:100%!important; height:100%!important; min-height:170px!important; max-height:220px!important; aspect-ratio:auto!important; border-radius:0!important; overflow:hidden!important; }
+  html.gt170 #main.gt170-list #items .gt170-card :is(.v112slides,.v112slides img,.g108photo img,.g125photo img,.g154photo img),html.gt170 #main.gt170-list #items .gt170-card>img {
+    width:100%!important; height:100%!important; min-height:170px!important; max-height:220px!important; aspect-ratio:auto!important; object-fit:cover!important; border-radius:0!important;
   }
-  #main #items.v112list .v112photo { height: 100%!important; min-height: 190px!important; max-height: 255px!important; aspect-ratio: auto!important; }
-  #main #items.v112list .v112info { padding: 14px!important; }
-  #main #items.v112list .v112info h3 { font-size: 19px!important; }
-  #main #items.v112list .g40identity { margin-bottom: 10px!important; }
-  #main #items.v112list .v112actions button,#main #items.v112list .g42right button { min-height: 34px!important; font-size: 12px!important; }
-  #main #items.v112grid, #main #items.g107food.g107grid, #main #items.g122tour.g122grid {
-    grid-template-columns: repeat(3,minmax(0,1fr))!important;
+  html.gt170 #main.gt170-list #items .gt170-card>img { grid-column:1; grid-row:1; }
+  html.gt170 #main.gt170-list #items .gt170-card :is(.v112info,.info,.g123info,.g154info) {
+    grid-column:2; grid-row:1; min-width:0!important; padding:15px 17px!important; display:flex!important; flex-direction:column!important; gap:5px!important; align-items:stretch!important; text-align:left!important;
   }
-  #main #items.v112grid .v112photo { height: 180px!important; aspect-ratio: auto!important; }
-  #main #items.v112compact,#main #items.g107food.g107compact,#main #items.g122tour.g122compact { grid-template-columns: repeat(2,minmax(0,1fr))!important; }
-  #main #items.v112compact .v112hotel { min-height: 150px!important; }
-  #main #items.v112compact .v112info { padding: 8px!important; }
-  #main #items.g107food:not(.g107grid):not(.g107compact),#main #items.g122tour:not(.g122grid):not(.g122compact) { grid-template-columns: repeat(2,minmax(0,1fr))!important; }
-  #main #items.g107food .g108photo img,#main #items.g122tour .g125photo img { height: 190px!important; object-fit:cover!important; }
-  #main #items.g107food.g107compact .g108photo img,#main #items.g122tour.g122compact .g125photo img { height: 100%!important; }
-  #main #items .g55ad { grid-column: 1/-1!important; margin: 0!important; padding: 14px 18px!important; }
-  /* Profiles remain familiar but no longer have enormous photos on a desktop. */
-  #profile { max-width: 1080px!important; width: calc(100% - 48px)!important; margin-inline: auto!important; }
-  #profile .g127hero,#profile .v75hero { max-height: 340px!important; object-fit: cover!important; }
-  #profile .profiletop { padding: 10px 0!important; }
-  #profile .g164bar { max-width: 960px!important; left: 50%!important; right:auto!important; transform: translateX(-50%)!important; border-radius: 16px 16px 0 0!important; }
-  #profile .g164bar>button { flex-direction: row!important; min-height: 46px!important; gap: 8px!important; }
-  #profile .g87extra { grid-template-columns: repeat(2,minmax(0,1fr))!important; gap: 15px!important; }
-  #profile .g87rail { grid-template-columns: repeat(2,minmax(0,1fr))!important; gap: 10px!important; }
-  html.v94dark #turkey>.th-top { border-color: var(--gt-desktop-border)!important; }
-  @media (max-width: 1199px) {
-    :root { --gt-desktop-rail: 145px; --gt-desktop-gutter: 18px; }
-    #turkey.v87national .v87entry { column-gap: 18px; }
-    #turkey:not(.v87national)>.searchhero { padding: 14px!important; }
-    #main #items.v112grid,#main #items.g107food.g107grid,#main #items.g122tour.g122grid { grid-template-columns: repeat(2,minmax(0,1fr))!important; }
+  html.gt170 #main.gt170-list #items .gt170-card :is(h3,.g154info>strong) { font-size:18px!important; line-height:1.3!important; margin:0 0 3px!important; color:var(--gt170-ink)!important; }
+  html.gt170 #main.gt170-list #items .gt170-card .g40identity { display:block!important; margin-bottom:4px!important; }
+  html.gt170 #main.gt170-list #items .gt170-card .g46address { border:0!important; padding:4px 0!important; font-size:11px!important; color:var(--gt170-sub)!important; }
+  html.gt170 #main.gt170-list #items .gt170-card.gt170-has-actions :is(.v112actions,.g42right,.g111actions,.g123actions,.g154actions,.g129actions,.actions) { display:none!important; }
+  html.gt170 #main.gt170-list #items .gt170-card-actions {
+    display:flex!important; flex-wrap:wrap; align-items:center!important; justify-content:flex-end!important; gap:12px!important;
+    margin-top:auto!important; padding-top:8px!important; color:var(--gt170-ink)!important; grid-column:2;
+  }
+  html.gt170 #main.gt170-list #items .gt170-card-actions>.gt170-action-main {
+    width:auto!important; min-width:105px!important; height:36px!important; min-height:36px!important; padding:7px 18px!important; margin:0!important;
+    background:#176bbd!important; color:white!important; border:0!important; border-radius:8px!important; font-size:13px!important; box-shadow:none!important; 
+  }
+  html.gt170 #main.gt170-list #items .gt170-card-actions>details { padding:0!important; margin:0!important; border:0!important; background:transparent!important; width:auto!important; }
+  html.gt170 #main.gt170-list #items .gt170-card-actions>details summary { font-size:12px; color:var(--gt170-blue); cursor:pointer; padding:7px 2px; white-space:nowrap; }
+  html.gt170 #main.gt170-list #items .gt170-card-actions>details[open] { flex-basis:100%; order:3; }
+  html.gt170 #main.gt170-list #items .gt170-card-actions .gt170-more-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:5px; }
+  html.gt170 #main.gt170-list #items .gt170-card-actions .gt170-more-grid button { font-size:12px!important; min-height:32px!important; padding:6px!important; background:var(--gt170-card)!important; color:var(--gt170-blue)!important; border:1px solid var(--gt170-line)!important; border-radius:7px!important; margin:0!important; }
+  html.gt170 #main.gt170-list #items .gt170-card .g64video { position:absolute!important; top:8px!important; right:auto!important; left:calc(29% - 36px)!important; bottom:auto!important; }
+  html.gt170 #main.gt170-list #items :is(.g55ad,.g64foodad) { grid-column:1/-1!important; margin:0!important; border:1px solid var(--gt170-line)!important; padding:12px!important; box-shadow:none!important; }
+  html.gt170 #main.gt170-list #items .v76wrap .g156results { display:grid!important; grid-template-columns:minmax(0,1fr)!important; gap:13px!important; }
+  html.gt170 #main.gt170-list #items .v76wrap .g154views { display:none!important; }
+  html.gt170 body.gtrFloatRoom #v136float { right:18px!important; bottom:18px!important; top:auto!important; }
+  /* Details, overlays and community screens retain their original structure. */
+  html.gt170 #profile { max-width:1050px!important; width:calc(100% - 64px)!important; margin-inline:auto!important; }
+  html.gt170 #profile .g127hero,html.gt170 #profile .v75hero { max-height:345px!important; object-fit:cover!important; }
+  html.gt170 #profile .g164bar { max-width:940px!important; left:50%!important; right:auto!important; transform:translateX(-50%)!important; border-radius:13px 13px 0 0!important; }
+  html.gt170 #profile .g164bar>button { flex-direction:row!important; gap:7px!important; min-height:43px!important; }
+  @media(max-width:1199px) {
+    html.gt170 #portalNav.portalnav>button .navglyph { display:none!important; }
+    html.gt170 body:not(.profile-open):not(.g85community):is(.turkey-mode,:has(#main:not([hidden]))) #portalNav.portalnav { gap:1px!important; right:176px!important; }
+    html.gt170 body:not(.profile-open):not(.g85community):is(.turkey-mode,:has(#main:not([hidden]))) #portalNav.portalnav>button { padding:8px 7px!important; font-size:12px!important; }
+    html.gt170 #main.gt170-list { grid-template-columns:193px minmax(0,1fr); gap:12px 18px!important; }
+    html.gt170 #turkey,html.gt170 #main,html.gt170 body>header { width:calc(100% - 48px)!important; }
   }
 }
