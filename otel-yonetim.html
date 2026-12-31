@@ -5,8 +5,6 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>GeziTR · Otel Yönetimi</title>
 <link rel="stylesheet" href="hotel.css?v=5">
-<script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.89.0/dist/umd/supabase.js"></script>
-<script defer src="hotel-owner-panel.js?v=2"></script>
 <style>
 :root{--ink:#18364a;--muted:#71818d;--blue:#176bbd;--line:#dfe7ee;--bg:#f3f7fa}
 body{background:var(--bg);color:var(--ink)}
@@ -35,6 +33,18 @@ body{background:var(--bg);color:var(--ink)}
   <a class="owner-brand" href="./">GeziTR <small>Otel Yönetimi</small></a>
   <div class="owner-top-actions"><a href="./?view=hotels&amp;v=7">GeziTR'ye dön</a><button id="ownerLogoutTop" hidden>Çıkış</button></div>
 </header>
-<main id="ownerApp"><div class="owner-login"><section class="owner-card"><h1>Otel yönetimine hoş geldiniz</h1><p>İşletmenizin e-posta adresi ve şifresiyle giriş yapın.</p><p>Yönetim paneli yalnızca GeziTR tarafından işletmenize yetkilendirilen hesaplara açıktır.</p><div>Yükleniyor…</div></section></div></main>
+<main id="ownerApp"><div class="owner-login"><section class="owner-card"><h1>Otel yönetimine hoş geldiniz</h1><p>İşletmenizin e-posta adresi ve şifresiyle giriş yapın.</p><p>Yönetim paneli yalnızca GeziTR tarafından işletmenize yetkilendirilen hesaplara açıktır.</p><div id="ownerBootStatus">Giriş ekranı hazırlanıyor…</div></section></div></main>
+<script>
+(function(){
+ const status=document.getElementById('ownerBootStatus');
+ function fail(msg){if(status){status.textContent=msg;status.style.color='#a52b2b'}}
+ function load(url){return new Promise((resolve,reject)=>{const s=document.createElement('script');s.src=url;s.onload=resolve;s.onerror=()=>reject(Error(url+' yüklenemedi'));document.head.appendChild(s)})}
+ (async()=>{try{
+   if(!window.supabase?.createClient) await load('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.89.0/dist/umd/supabase.js');
+   await load('hotel-owner-panel.js?v=3');
+   if(status)status.textContent='Giriş ekranı açılıyor…';
+ }catch(e){fail('Yönetim paneli yüklenemedi. Sayfayı Ctrl + F5 ile yenileyin. Ayrıntı: '+e.message)} })();
+})();
+</script>
 </body>
 </html>
