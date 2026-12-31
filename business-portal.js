@@ -63,7 +63,7 @@ async function ownerDashboard(members,selected){
  let h=null;if(Number(b.category_id)===1){let hq=await db.from('hotel_content').select('*').eq('business_id',id).maybeSingle();if(hq.error)throw hq.error;h=hq.data}
  let mq=await db.from('business_messages').select('*').eq('business_id',id).order('created_at',{ascending:false});if(mq.error)throw mq.error;
  let unread=mq.data.filter(x=>x.status==='new').length;
- show('<div class="card"><h2>'+esc(b.name)+'</h2><p class="muted">'+esc(b.categories&&b.categories.name)+' · '+esc(b.status)+' · /'+esc(b.slug)+'</p>'+
+ show('<div class="card"><h2>'+esc(b.name)+'</h2><p class="muted">'+esc(b.categories&&b.categories.name)+' · '+esc(b.status)+' · /'+esc(b.slug)+'</p><p><a target="_blank" rel="noopener" href="business-message.html?slug='+encodeURIComponent(b.slug)+'">İşletmeye mesaj gönderme bağlantısını aç</a></p>'+
  (members.length>1?'<label>İşletme seç</label><select id="gtChoose">'+members.map(x=>'<option value="'+x.business_id+'" '+(x.business_id===id?'selected':'')+'>'+esc(x.businesses.name)+'</option>').join('')+'</select>':'')+
  '<div class="tabs"><button data-owner-tab="profile" aria-pressed="true">İşletme bilgileri</button><button data-owner-tab="messages" aria-pressed="false">Gelen mesajlar ('+unread+')</button></div><div id="gtOwnerBody"></div><div class="actions"><button id="gtLogout">Çıkış yap</button></div></div>');
  if(root.querySelector('#gtChoose'))root.querySelector('#gtChoose').onchange=e=>ownerDashboard(members,e.target.value);
