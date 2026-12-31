@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="tr">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>GeziTR · Yönlendiriliyor</title></head>
+<body style="font:16px system-ui,sans-serif;background:#f3f6fa;color:#18334d;display:grid;place-items:center;min-height:100vh">
+<p>İşletme yönetim paneli açılıyor…</p>
+<script>
+(function(){
+ const path=decodeURIComponent(location.pathname);
+ const match=path.match(/^\/otel\/([^/]+)\/admin\/?$/);
+ if(match){location.replace('/otel-panel/?otel='+encodeURIComponent(match[1]));return}
+ location.replace('/');
+})();
+</script>
+</body></html>
