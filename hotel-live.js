@@ -11,7 +11,9 @@
  const clean=v=>String(v??'').replace(/[<>&"'\x00-\x1f]/g,' ').trim();
  const https=v=>{try{const u=new URL(v);return u.protocol==='https:'&&!/[<>"'\x00-\x1f]/.test(u.href)?u.href:''}catch{return ''}};
  const safeId=uuid=>{let h=2166136261;for(const c of uuid){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return 1000000000+(h>>>0)%1000000000};
- const url=b=>'./otel/?id='+encodeURIComponent(b.businessId)+'&v=6';
+ const url=b=>'./otel/?id='+encodeURIComponent(b.businessId)+'&v=7';
+ const coords=(lat,lon)=>lat!=null&&lon!=null&&String(lat).trim()!==''&&String(lon).trim()!==''&&Number.isFinite(Number(lat))&&Number.isFinite(Number(lon))&&Math.abs(Number(lat))<=90&&Math.abs(Number(lon))<=180&&(Number(lat)!==0||Number(lon)!==0)?Number(lat)+','+Number(lon):'';
+
  const real=id=>known.get(Number(id));
  function adapter(b){
   const d=(Array.isArray(b.hotel_content)?b.hotel_content[0]:b.hotel_content)||{};
@@ -21,7 +23,7 @@
   return {id,businessId:b.id,liveHotel:true,key:'gezitr:'+b.id,createdAt:'registered',n:clean(b.name),c:0,r:clean(b.locations?.district)||'Merkez',city:clean(b.locations?.province)||'Çanakkale',t:clean(d.hotel_type)||'Otel',p:prices.length?Math.min(...prices):0,
    address:clean(d.address||b.address),description:clean(d.description||b.description),phone:clean(d.phone||b.phone),whatsapp:clean(d.whatsapp||b.whatsapp),email:clean(d.email||b.email),website:https(d.website||b.website),features:(Array.isArray(d.features)?d.features:[]).map(clean).filter(Boolean),gallery:photos.length?photos:[placeholder],realPhotos:photos.length,stars:0,
    rooms:(Array.isArray(d.rooms)?d.rooms:[]).map(r=>({name:clean(r.name),capacity:clean(r.capacity),price:Number(r.price)||0,description:clean(r.description)})),
-   rules:clean(d.rules),guestGuide:{checkTimes:[d.check_in,d.check_out].filter(Boolean).map(clean).join(' / ')},offers:(Array.isArray(d.campaigns)?d.campaigns:[]).map(c=>({title:clean(c.title),description:clean(c.description),end:clean(c.end_date||c.end)})),lat:b.latitude,lon:b.longitude,certificate:clean(b.tourism_certificate)};
+   rules:clean(d.rules),guestGuide:{checkTimes:[d.check_in,d.check_out].filter(Boolean).map(clean).join(' / ')},offers:(Array.isArray(d.campaigns)?d.campaigns:[]).map(c=>({title:clean(c.title),description:clean(c.description),end:clean(c.end_date||c.end)})),lat:coords(b.latitude,b.longitude)?Number(b.latitude):null,lon:coords(b.latitude,b.longitude)?Number(b.longitude):null,coords:coords(b.latitude,b.longitude),certificate:clean(b.tourism_certificate)};
  }
  function decorate(){
   const items=document.getElementById('items');if(!items)return;
@@ -53,6 +55,7 @@
   const actions=details?.querySelectorAll('button');if(actions?.length>=4){actions[2].onclick=()=>{d.close();g44open([b.id])};actions[3].onclick=()=>{d.close();location.href=url(b)}}
   return result
  };
+ const oldMap=v130map;v130map=function(id){const result=oldMap.call(this,Number(id));const b=real(id);if(b?.coords){const d=document.getElementById('v137map');for(const p of d?.querySelectorAll('p')||[])if(p.textContent.trim()==='Kayıtlı koordinat')p.remove()}return result};
  const oldContact=g44open;g44open=function(ids){const rows=ids.map(real);if(rows.length&&rows.every(Boolean)){
   const d=v137dialog('gtLiveContact',rows.length===1?'Müsaitlik sor':'Tesislerle iletişim');
   v137note(d,'Rezervasyon ve ödeme doğrudan işletmeyle yapılır.');
@@ -95,6 +98,6 @@
  #gtLiveContact::backdrop{background:#0009}#gtLiveContact header{display:flex;align-items:center;justify-content:space-between;gap:8px}#gtLiveContact header h2{font-size:20px;margin:0}
  `;document.head.append(css);
  // Open a direct back link from the detail page in the native hotel list.
- if(new URLSearchParams(location.search).get('view')==='hotels'){try{enterCity(0);history.replaceState(null,'',location.pathname+'?v=6'+location.hash)}catch{}}
+ if(new URLSearchParams(location.search).get('view')==='hotels'){try{enterCity(0);history.replaceState(null,'',location.pathname+'?v=7'+location.hash)}catch{}}
  load();window.addEventListener('focus',load);setInterval(()=>{if(cat===0&&!document.hidden)load()},30000);
 })();
