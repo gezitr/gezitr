@@ -39,6 +39,16 @@
     font-size: 12px!important; text-align: left!important; white-space: nowrap!important;
     line-height: 1.3!important;
   }
+  body.turkey-mode:not(.profile-open) #portalNav.portalnav>#silNav {
+    grid-column: 1!important; grid-row: auto!important; width: 100%!important;
+    min-height: 47px!important; flex-direction: row!important; justify-content: flex-start!important;
+    align-items: center!important; gap: 9px!important; padding: 8px!important;
+  }
+  body.gtrFloatRoom:not(.profile-open):not(.g85community) #v136float {
+    position: fixed!important; inset: 430px auto auto 16px!important;
+    width: calc(var(--gt-desktop-rail) - 16px)!important; min-height: 39px!important;
+    box-sizing: border-box!important; justify-content: center!important;
+  }
   #portalNav.portalnav>button:hover { background-color: #176bbd10!important; }
   html.v94dark #portalNav.portalnav>button:hover { background-color: #253850!important; }
   #portalNav.portalnav>button:focus-visible { outline: 2px solid #176bbd; outline-offset: 2px; }
