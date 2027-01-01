@@ -33,6 +33,55 @@
     if(menu&&menu.parentElement?.id==='portalNav') menu.classList.add('gt170-home-menu');
   }
   let observer, frame = 0, active = false, filterCategory, form;
+  let hotelView='list',hotelSource='all',hotelPhoto=false,hotelMin='',hotelMax='';
+  try { const saved=localStorage.getItem('gtDesktopHotelView'); if(['list','grid','compact'].includes(saved))hotelView=saved; } catch {}
+  const hotelAmenities=new Set();
+  const amenityChoices=[['wifi','Wi-Fi'],['otopark','Otopark'],['kahvalti','Kahvaltı'],['havuz','Havuz'],['klima','Klima'],['restoran','Restoran'],['spa','Spa']];
+  const normalizeAmenity=value=>String(value||'').toLocaleLowerCase('tr').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/ı/g,'i').replace(/[^a-z0-9]/g,'');
+  const amenityMatch=(feature,key)=>{const normalized=normalizeAmenity(feature);return key==='wifi'?/wifi|kablosuzinternet/.test(normalized):normalized.includes(key)};
+  const hotelModel=card=>{const id=Number(card.querySelector('.g36pick')?.dataset.hotel);return data.find(x=>x.id===id&&x.c===0)};
+  const hotelFeatures=x=>Array.isArray(x?.features)?x.features:(x&&!x.key&&!x.createdAt?g37features(x):[]);
+  const isFavorite=x=>!!x&&fav.some(id=>String(id)===String(x.id));
+  function refreshHotelResults(){
+    const main=$('main'),items=$('items'),bar=$('gt171results');
+    if(!main||!items||!bar||!main.classList.contains('gt171-hotel-list'))return;
+    main.dataset.hotelView=hotelView;
+    const cards=[...items.querySelectorAll(':scope > .v112hotel')];let real=0,sample=0;
+    for(const card of cards){
+      const x=hotelModel(card),registered=!!x?.liveHotel;
+      const fits=!!x&&(hotelSource==='all'||hotelSource==='registered'&&registered||hotelSource==='favorites'&&isFavorite(x))&&(!hotelPhoto||registered&&x.realPhotos>0)&&[...hotelAmenities].every(key=>hotelFeatures(x).some(f=>amenityMatch(f,key)))&&((hotelMin===''&&hotelMax==='')||(Number(x.p)>0&&(hotelMin===''||Number(x.p)>=Number(hotelMin))&&(hotelMax===''||Number(x.p)<=Number(hotelMax))));
+      card.classList.toggle('gt171-filtered',!fits);
+      if(fits&&!card.hidden){if(registered)real++;else sample++}
+    }
+    const extra=hotelSource!=='all'||hotelPhoto||hotelAmenities.size>0||hotelMin!==''||hotelMax!=='';
+    for(const ad of items.querySelectorAll('.g55ad'))ad.classList.toggle('gt171-filtered',extra);
+    const label=bar.querySelector('[data-count]');
+    const message=(real+sample)+' tesis · '+real+' kayıtlı'+(sample?' · '+sample+' örnek':'');
+    if(label.textContent!==message)label.textContent=message;
+    for(const b of bar.querySelectorAll('[data-view]'))b.setAttribute('aria-pressed',String(b.dataset.view===hotelView));
+    for(const b of bar.querySelectorAll('[data-source]'))b.setAttribute('aria-pressed',String(b.dataset.source===hotelSource));
+    let empty=$('gt171empty');
+    if(cards.length&&!real&&!sample){
+      if(!empty){empty=element('div',{id:'gt171empty',className:'gt171-empty gt170-added'},'Bu filtrelere uygun tesis bulunamadı.');items.append(empty)}
+      empty.hidden=false;
+    }else if(empty)empty.hidden=true;
+  }
+  function hotelToolbar(items){
+    if($('gt171results'))return;
+    const bar=element('section',{id:'gt171results',className:'gt170-added'});
+    const top=element('div',{className:'gt171-result-top'});
+    const label=element('strong',{},'Tesisler');label.setAttribute('data-count','');label.setAttribute('role','status');
+    const views=element('div',{className:'gt171-switch'});views.setAttribute('aria-label','Liste görünümü');
+    for(const [mode,title] of [['list','☰ Liste'],['grid','▦ Kart'],['compact','≡ Kompakt']]){
+      const b=element('button',{type:'button'},title);b.dataset.view=mode;b.onclick=()=>{hotelView=mode;try{localStorage.setItem('gtDesktopHotelView',mode)}catch{}refreshHotelResults()};views.append(b)
+    }
+    top.append(label,views);
+    const sources=element('div',{className:'gt171-sources'});sources.setAttribute('aria-label','Kayıt türü');
+    for(const [key,title] of [['all','Tümü'],['registered','Kayıtlı işletmeler'],['favorites','Favorilerim']]){
+      const b=element('button',{type:'button'},title);b.dataset.source=key;b.onclick=()=>{hotelSource=key;refreshHotelResults()};sources.append(b);
+    }
+    bar.append(top,sources);items.before(bar);
+  }
   const cardState = new WeakMap();
   function element(tag, props = {}, content = '') {
     const el = document.createElement(tag);
@@ -111,18 +160,23 @@
     }
     const input = $('gt170-search'), source = $('listSearch');
     if (input && source && (force || input.dataset.nativeValue !== source.value)) { input.value = source.value; input.dataset.nativeValue = source.value; }
+
   }
   function filterApply(clear = false) {
     if (clear) {
       if (typeof clearFilters === 'function') clearFilters();
       $('sort').value = 'default';
       $('listSearch').value = '';
+      $('minPrice').value='';$('maxPrice').value='';
+      hotelSource='all';hotelPhoto=false;hotelMin='';hotelMax='';hotelAmenities.clear();if($('gt171-min'))$('gt171-min').value='';if($('gt171-max'))$('gt171-max').value='';
+      document.querySelectorAll('#gt171-extra input[type="checkbox"]').forEach(b=>b.checked=false);
     } else {
       for (const [target,source] of pairs) if ($(source) && $(target)) $(source).value = $(target).value;
       $('listSearch').value = $('gt170-search').value;
+      if(selectedCategory()===0){hotelMin=$('gt171-min').value;hotelMax=$('gt171-max').value;}
     }
     if (typeof applyFilters === 'function') applyFilters();
-    syncOptions(true);
+    syncOptions(true);refreshHotelResults();
   }
   function sidebar(items) {
     if ($('gt170filters')) return;
@@ -131,11 +185,24 @@
     f.append(element('h3',{},'Filtreler'));
     const fields = [['İşletme adı',element('input',{id:'gt170-search',type:'search',placeholder:'İşletme ara…'})],['Bölge',element('select',{id:'gt170-region'})],['Tür',element('select',{id:'gt170-type'})],['Sıralama',element('select',{id:'gt170-sort'})]];
     for (const [name,input] of fields) { const label = element('label',{},name); label.append(input); f.append(label); }
+    const extra=element('div',{id:'gt171-extra'});
+    const price=element('div',{className:'gt171-price'});
+    for(const [id,title] of [['gt171-min','En az (TL)'],['gt171-max','En çok (TL)']]){
+      const label=element('label',{},title);const input=element('input',{id,type:'number',min:'0',value:id==='gt171-min'?hotelMin:hotelMax,placeholder:id==='gt171-min'?'0':'Sınırsız'});label.append(input);price.append(label)
+    }
+    extra.append(element('h4',{},'Gecelik fiyat'),price,element('small',{className:'gt171-price-hint'},'Fiyatı girilmiş tesislerde'),element('h4',{},'Olanaklar'));
+    for(const [key,title] of amenityChoices){
+      const label=element('label',{className:'gt171-check'},title),c=element('input',{type:'checkbox',checked:hotelAmenities.has(key)});
+      c.onchange=()=>{c.checked?hotelAmenities.add(key):hotelAmenities.delete(key);refreshHotelResults()};label.prepend(c);extra.append(label)
+    }
+    const photoLabel=element('label',{className:'gt171-check'},'Gerçek fotoğrafı olanlar'),photo=element('input',{type:'checkbox',checked:hotelPhoto});
+    photo.onchange=()=>{hotelPhoto=photo.checked;refreshHotelResults()};photoLabel.prepend(photo);extra.append(photoLabel);
+    f.append(extra);
     f.append(element('button',{type:'submit',className:'primary'},'Sonuçları göster'));
     const clear = element('button',{type:'button',className:'gt170-secondary'},'Temizle');
     clear.onclick = () => filterApply(true);
     f.append(clear);
-    f.onsubmit = e => { e.preventDefault(); filterApply(); };
+    f.onsubmit = e => { e.preventDefault(); if(selectedCategory()===0&&$('gt171-max').value!==''&&Number($('gt171-max').value)<Number($('gt171-min').value)){alert('En yüksek fiyat en düşük fiyattan küçük olamaz.');return}filterApply(); };
     panel.append(f);
     items.before(panel);
   }
@@ -150,9 +217,16 @@
     if (previous?.primary === primary && previous.bar.isConnected) return;
     previous?.bar.remove();
     const bar = element('div',{className:'gt170-card-actions gt170-added'});
+    const hotel=card.matches('.v112hotel')?hotelModel(card):null;
+    if(hotel){
+      const quick=element('div',{className:'gt171-card-quick'});
+      if(hotelFeatures(hotel).length){const b=element('button',{type:'button'},'Olanaklar');b.onclick=e=>{e.stopPropagation();g40features(hotel.id)};quick.append(b)}
+      if(hotel.address||hotel.coords||!hotel.liveHotel){const b=element('button',{type:'button'},'Harita');b.onclick=e=>{e.stopPropagation();v130map(hotel.id)};quick.append(b)}
+      if(quick.childElementCount)bar.append(quick);
+    }
     const more = element('details'), summary = element('summary',{},'Diğer işlemler'), grid = element('div',{className:'gt170-more-grid'});
     for (const old of originals) {
-      if (old === primary || !title(old)) continue;
+      if (old === primary || !title(old) || hotel&&((hotelFeatures(hotel).length&&/olanaklar/i.test(title(old)))||((hotel.address||hotel.coords||!hotel.liveHotel)&&/haritada/i.test(title(old))))) continue;
       const btn = element('button',{type:'button'},title(old));
       btn.onclick = e => { e.stopPropagation(); old.click(); };
       grid.append(btn);
@@ -160,6 +234,14 @@
     if (grid.childElementCount) { more.append(summary,grid); bar.append(more); }
     const button = element('button',{type:'button',className:'gt170-action-main'},'İncele');
     button.onclick = e => { e.stopPropagation(); primary.click(); };
+    if(hotel){
+      const extras=element('div',{className:'gt171-hotel-extras gt170-added'});
+      const kind=element('span',{className:'gt171-record-kind'},hotel.liveHotel?'Kayıtlı işletme':'Örnek tesis');
+      extras.append(kind);
+      for(const feature of hotelFeatures(hotel).filter(v=>typeof v==='string'&&v.trim()).slice(0,3))extras.append(element('span',{className:'gt171-amenity'},'✓ '+feature));
+      if(Number(hotel.p)>0){const price=element('span',{className:'gt171-card-price'},(hotel.liveHotel?'Başlangıç ':'Örnek ')+Number(hotel.p).toLocaleString('tr-TR')+' TL / gece');extras.append(price)}
+      info.querySelector('.gt171-hotel-extras')?.remove();info.append(extras);
+    }
     bar.append(button); info.append(bar);
     card.classList.add('gt170-card','gt170-has-actions');
     cardState.set(card,{primary,bar});
@@ -172,12 +254,18 @@
     if (!main || !items) return;
     const list = !main.hidden && !$('back')?.hidden && !document.body.classList.contains('turkey-mode') && categories.some(([n])=>n===category);
     main.classList.toggle('gt170-list',list);
+    const hotelList=list&&category===0;
+    main.classList.toggle('gt171-hotel-list',hotelList);
+    if(!hotelList){if($('gt171results'))$('gt171results').hidden=true;items.querySelectorAll('.gt171-filtered').forEach(c=>c.classList.remove('gt171-filtered'));}
     if (!list) { if ($('gt170filters')) $('gt170filters').hidden = true; return; }
     sidebar(items);
     $('gt170filters').hidden = false;
+    $('gt171-extra').hidden=!hotelList;
+    if(hotelList){hotelToolbar(items);$('gt171results').hidden=false;}
     syncOptions(filterCategory !== category);
     filterCategory = category;
     for (const card of items.querySelectorAll('.v112hotel,.g107food .item,.g123card,.g154firm,.g129card')) simplify(card);
+    if(hotelList)refreshHotelResults();
   }
   function schedule() { if (active && !frame) frame = requestAnimationFrame(refresh); }
   function toggle() {
@@ -199,7 +287,7 @@
       form?.removeEventListener('submit',onNationalSubmit); form=null;
       document.querySelectorAll('.gt170-added').forEach(e=>e.remove());
       document.querySelectorAll('.gt170-home-menu').forEach(e=>e.classList.remove('gt170-home-menu'));
-      document.querySelectorAll('.gt170-card,.gt170-has-actions,.gt170-list').forEach(e=>e.classList.remove('gt170-card','gt170-has-actions','gt170-list'));
+      document.querySelectorAll('.gt170-card,.gt170-has-actions,.gt170-list,.gt171-hotel-list,.gt171-filtered').forEach(e=>e.classList.remove('gt170-card','gt170-has-actions','gt170-list','gt171-hotel-list','gt171-filtered'));if($('main'))delete $('main').dataset.hotelView;
       filterCategory=undefined;
     }
   }
