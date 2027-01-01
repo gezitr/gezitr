@@ -42,7 +42,10 @@
   if(count&&cat===0&&!only){const node=document.getElementById('count');if(node)node.textContent=count+' kayıtlı işletme'+(sample?' · '+sample+' örnek kayıt':'')+' · '+region}
  }
  const oldOpen=openItem;openItem=function(id){const b=real(id);if(b){location.href=url(b);return}return oldOpen.apply(this,arguments)};
- const oldProfile=showProfile;showProfile=function(id){const b=real(id);if(b){location.href=url(b);return}return oldProfile.apply(this,arguments)};
+ // Use one consistent tick in the legacy hotel profile and amenities popup.
+ function uniformAmenityTicks(){for(const icon of document.querySelectorAll('.g55tiles i')){icon.textContent='✓';icon.setAttribute('aria-hidden','true')}}
+ const oldFeatures=g40features;g40features=function(){const result=oldFeatures.apply(this,arguments);uniformAmenityTicks();return result};
+ const oldProfile=showProfile;showProfile=function(id){const b=real(id);if(b){location.href=url(b);return}const result=oldProfile.apply(this,arguments);uniformAmenityTicks();return result};
  const oldPreview=g34preview;g34preview=function(id,i=0){
   const b=real(id),result=oldPreview.call(this,Number(id),i);
   const d=document.getElementById('g34preview');if(!d)return result;
@@ -99,5 +102,5 @@
  `;document.head.append(css);
  // Open a direct back link from the detail page in the native hotel list.
  if(new URLSearchParams(location.search).get('view')==='hotels'){try{enterCity(0);history.replaceState(null,'',location.pathname+'?v=7'+location.hash)}catch{}}
- load();window.addEventListener('focus',load);setInterval(()=>{if(cat===0&&!document.hidden)load()},30000);
+ uniformAmenityTicks();load();window.addEventListener('focus',load);setInterval(()=>{if(cat===0&&!document.hidden)load()},30000);
 })();
