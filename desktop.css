@@ -483,3 +483,14 @@
     html.gt170 body:has(#main.gt170-list:not([hidden])) #portalNav.portalnav>button .navglyph {display:none!important;}
   }
 }
+
+/* V175: direct contact first, advanced price/assistant controls paused. */
+@media (min-width:1024px) and (hover:hover) and (pointer:fine) {
+ html.gt170 #gt171-extra>h4:first-child,html.gt170 #gt171-extra>.gt171-price,html.gt170 #gt171-extra>.gt171-price-hint {display:none!important;}
+ html.gt170 #main.gt171-hotel-list #items .gt-simple-hotel .gt-simple-actions {margin-top:auto!important;grid-template-columns:repeat(4,minmax(0,1fr));}
+ html.gt170 #main.gt171-hotel-list #items .gt-simple-hotel .gt-simple-action {font-size:12px!important;min-height:38px!important;}
+ html.gt170 #main.gt171-hotel-list[data-hotel-view="compact"] #items .gt-simple-hotel .gt-simple-features {display:none!important;}
+}
+@media (min-width:1024px) and (hover:hover) and (pointer:fine) {
+ html.gt170 #main.gt171-hotel-list #items .gt-simple-hotel.gt-real-hotel .gt-listed {display:block!important;}
+}

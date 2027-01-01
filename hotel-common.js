@@ -30,7 +30,7 @@ const hotelMenuPaths={
 };
 function hotelMenuIcon(name){const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');for(const [key,value] of Object.entries({viewBox:'0 0 24 24',fill:'none',stroke:'currentColor','stroke-width':'1.7','stroke-linecap':'round','stroke-linejoin':'round','aria-hidden':'true',focusable:'false'}))svg.setAttribute(key,value);svg.innerHTML=hotelMenuPaths[name]||'';return svg}
 /* Shared visitor template: both the hotel owner preview and public page use this. */
-function renderProfile(root,b,d,related=[]){
+function renderAdvancedProfile(root,b,d,related=[]){
  root.replaceChildren();root.classList.add('hotel-visitor');
  const preview=root.id==='previewBody';
  const add=(tag,text,cls)=>node(tag,text,cls);
@@ -98,4 +98,45 @@ function renderProfile(root,b,d,related=[]){
  const item=(icon,label,href)=>{const a=href?link('',href,'visitor-bottom-item'):action('',()=>{},'visitor-bottom-item');if(!href)a.disabled=true;a.append(hotelMenuIcon(icon),add('small',label));return a};
  bottom.append(item('phone','Ara',phone?'tel:'+phone:null),item('message','WhatsApp',wa?'https://wa.me/'+wa:null),item('back','Otellere Dön','../?view=hotels&v=7'),item('map','Yol Tarifi','https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(mapTarget)),(()=>{const card=action('',()=>{},'visitor-bottom-item');card.append(hotelMenuIcon('card'),add('small','Dijital Kart'));card.onclick=()=>{if(preview)return;const dlg=add('dialog',null,'visitor-digital');dlg.append(add('h2',b.name),add('p',addr||''));if(phone)dlg.append(actionLink('Telefon: '+phone,'tel:'+phone));if(wa)dlg.append(actionLink('WhatsApp','https://wa.me/'+wa));dlg.append(actionLink('Mesaj gönder',message),action('Kapat',()=>dlg.close()));dlg.addEventListener('close',()=>dlg.remove());document.body.append(dlg);dlg.showModal()};if(preview)card.disabled=true;return card})());
  root.append(bottom);
+}
+
+/* Direct-contact visitor profile. Advanced renderer remains available for future use. */
+function renderProfile(root,b,d){
+ root.replaceChildren();root.classList.add('hotel-visitor','hotel-simple-profile');
+ const preview=root.id==='previewBody',text=x=>typeof x==='string'?x.trim():'';
+ const publicValue=k=>text(d[k])||text(b[k]);
+ const phoneNumber=value=>{let n=String(value||'').replace(/[^0-9+]/g,'');if(/^00/.test(n))n='+'+n.slice(2);if(/^0[0-9]{10}$/.test(n))n='+90'+n.slice(1);if(/^[0-9]{10}$/.test(n))n='+90'+n;if(/^90[0-9]{10}$/.test(n))n='+'+n;return /^\+?[0-9]{10,15}$/.test(n)?n:''};
+ const phone=phoneNumber(publicValue('phone')),wa=phoneNumber(publicValue('whatsapp')),web=safeUrl(publicValue('website'));
+ const addr=publicValue('address')||[b.locations?.district,b.locations?.province].filter(Boolean).join(', ');
+ const pin=savedHotelCoords(b),dest=pin||[b.name,addr].filter(Boolean).join(', ');
+ const route='https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(dest),map='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(dest);
+ const list='../?view=hotels&v=7';
+ const action=(icon,label,href,primary=false)=>{const e=href&&!preview?link('',href,'simple-contact-action'):button('',()=>{},'simple-contact-action');if(!href||preview)e.disabled=true;e.classList.toggle('simple-contact-primary',primary);e.append(hotelMenuIcon(icon),node('span',label));return e};
+ const top=node('div',null,'visitor-profiletop');top.append(link('← Otellere dön',list,'button visitor-quiet'));
+ const share=button('Paylaş',async()=>{if(preview)return;try{if(navigator.share)await navigator.share({title:b.name,url:location.href});else{await navigator.clipboard.writeText(location.href);share.textContent='Bağlantı kopyalandı'}}catch{}},'visitor-quiet');share.disabled=preview;top.append(share);root.append(top);
+ const photos=(d.photos||[]).map(u=>imageUrl(u,preview)).filter(Boolean);
+ const gallery=node('section',null,'visitor-gallery');gallery.setAttribute('aria-label','Otel fotoğrafları');
+ if(photos.length){
+   const rail=node('div',null,'visitor-slides');let selected=0;const count=node('div',null,'visitor-count');
+   const paint=()=>count.textContent=(selected+1)+' / '+photos.length;
+   const go=i=>{selected=Math.min(photos.length-1,Math.max(0,i));rail.scrollTo({left:selected*rail.clientWidth,behavior:'smooth'});paint()};
+   photos.forEach((src,i)=>{const im=node('img');im.src=src;im.alt=b.name+' · Fotoğraf '+(i+1);im.loading=i?'lazy':'eager';rail.append(im)});
+   rail.addEventListener('scroll',()=>{selected=Math.round(rail.scrollLeft/Math.max(1,rail.clientWidth));paint()});paint();gallery.append(rail);
+   if(photos.length>1){const prev=button('‹',()=>go(selected-1),'visitor-prev'),next=button('›',()=>go(selected+1),'visitor-next');prev.setAttribute('aria-label','Önceki fotoğraf');next.setAttribute('aria-label','Sonraki fotoğraf');gallery.append(prev,next,count)}
+ }else{const empty=node('div',null,'visitor-no-photo');empty.append(node('span','▧'),node('strong','Fotoğraflar henüz eklenmedi'));gallery.append(empty)}
+ root.append(gallery);
+ const identity=node('section',null,'visitor-identity');const title=node('div');title.append(node('small',(preview?'':'GEZİTR İŞLETMESİ · ')+(d.hotel_type||'Otel'),'visitor-type'),node('h1',b.name));
+ if(addr)title.append(node('p','📍 '+addr,'visitor-address'));if(b.tourism_certificate)title.append(node('small','Turizm belge no: '+b.tourism_certificate,'visitor-certificate'));identity.append(title);root.append(identity);
+ const contact=node('nav',null,'simple-contact-main');contact.setAttribute('aria-label','Doğrudan iletişim');
+ contact.append(action('phone','Ara',phone?'tel:'+phone:null,true),action('message','WhatsApp',wa?'https://wa.me/'+wa.replace(/\D/g,''):null,true),action('map','Yol tarifi',route),action('card','Web sitesi',web));
+ root.append(contact);
+ if(!phone&&!wa)root.append(node('p','Telefon ve WhatsApp bilgisi henüz eklenmedi.','simple-contact-note'));
+ const description=publicValue('description');if(description){const about=node('section',null,'simple-profile-section');about.append(node('h2','Otel hakkında'),node('p',description));root.append(about)}
+ const amenities=Array.isArray(d.features)?d.features.filter(v=>typeof v==='string'&&v.trim()):[];
+ if(amenities.length){const sec=node('section',null,'simple-profile-section'),chips=node('div',null,'simple-feature-chips');sec.append(node('h2','Olanaklar'));for(const f of amenities.slice(0,8))chips.append(node('span','✓ '+f));sec.append(chips);
+ if(amenities.length>8){const more=node('details',null,'simple-feature-more'),rest=node('div',null,'simple-feature-chips');more.append(node('summary','Diğer olanaklar ('+(amenities.length-8)+')'));for(const f of amenities.slice(8))rest.append(node('span','✓ '+f));more.append(rest);sec.append(more)}root.append(sec)}
+ if(addr||pin){const place=node('section',null,'simple-profile-section');place.append(node('h2','Konum'),node('p',addr||b.name));const links=node('div',null,'simple-profile-links');links.append(link('Haritada gör',map),link('Yol tarifi al',route));place.append(links);const tour=safeUrl(d.virtual_tour_url||d.tour360);if(tour)place.append(link('360° sanal tur',tour));root.append(place)}
+ const digital=button('Dijital Kart',()=>{if(preview)return;const dlg=node('dialog',null,'visitor-digital');dlg.append(node('h2',b.name),node('p',addr));if(phone)dlg.append(link('Telefon: '+phone,'tel:'+phone));if(wa)dlg.append(link('WhatsApp','https://wa.me/'+wa.replace(/\D/g,'')));if(web)dlg.append(link('Web sitesi',web));dlg.append(link('Yol tarifi',route),button('Kapat',()=>dlg.close()));dlg.addEventListener('close',()=>dlg.remove());document.body.append(dlg);dlg.showModal()},'secondary');digital.disabled=preview;
+ const footer=node('div',null,'simple-profile-footer');footer.append(digital,node('p','Rezervasyon ve ödeme doğrudan işletme ile yapılır.','visitor-note'));root.append(footer);
+ const bottom=node('nav',null,'visitor-bottom simple-contact-bottom');bottom.setAttribute('aria-label','Hızlı iletişim');bottom.append(action('phone','Ara',phone?'tel:'+phone:null),action('message','WhatsApp',wa?'https://wa.me/'+wa.replace(/\D/g,''):null),action('map','Yol tarifi',route),action('back','Otellere dön',list));root.append(bottom);
 }

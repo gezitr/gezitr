@@ -33,7 +33,7 @@
     if(menu&&menu.parentElement?.id==='portalNav') menu.classList.add('gt170-home-menu');
   }
   let observer, frame = 0, active = false, filterCategory, form;
-  let hotelView='list',hotelSource='all',hotelPhoto=false,hotelMin='',hotelMax='';
+  let hotelView='list',hotelSource='registered',hotelPhoto=false,hotelMin='',hotelMax='';
   try { const saved=localStorage.getItem('gtDesktopHotelView'); if(['list','grid','compact'].includes(saved))hotelView=saved; } catch {}
   const hotelAmenities=new Set();
   const amenityChoices=[['wifi','Wi-Fi'],['otopark','Otopark'],['kahvalti','Kahvaltı'],['havuz','Havuz'],['klima','Klima'],['restoran','Restoran'],['spa','Spa']];
@@ -80,7 +80,7 @@
     }
     top.append(label,views);
     const sources=element('div',{className:'gt171-sources'});sources.setAttribute('aria-label','Kayıt türü');
-    for(const [key,title] of [['all','Tümü'],['registered','Kayıtlı işletmeler'],['favorites','Favorilerim']]){
+    for(const [key,title] of [['all','Örnekler dahil'],['registered','Kayıtlı işletmeler'],['favorites','Favorilerim']]){
       const b=element('button',{type:'button'},title);b.dataset.source=key;b.onclick=()=>{hotelSource=key;refreshHotelResults()};sources.append(b);
     }
     const bottom=element('div',{className:'gt174-result-bottom'});
@@ -89,7 +89,7 @@
     for(const [key,title,run] of [['compare','Karşılaştır (0)',()=>g36compare()],['offer','Teklif',()=>g36bulk()],['plan','Planım',()=>openPlan()]]){
       const b=element('button',{type:'button'},title);b.dataset.tool=key;b.onclick=run;tools.append(b);
     }
-    bottom.append(sources,tools);bar.append(top,bottom);items.before(bar);
+    bottom.append(sources);bar.append(top,bottom);items.before(bar);
   }
   // Reserved regional banner slot: future sponsor content can replace this regional photo.
   function hotelBanner(show){
@@ -208,12 +208,12 @@
       $('sort').value = 'default';
       $('listSearch').value = '';
       $('minPrice').value='';$('maxPrice').value='';
-      hotelSource='all';hotelPhoto=false;hotelMin='';hotelMax='';hotelAmenities.clear();if($('gt171-min'))$('gt171-min').value='';if($('gt171-max'))$('gt171-max').value='';
+      hotelSource='registered';hotelPhoto=false;hotelMin='';hotelMax='';hotelAmenities.clear();if($('gt171-min'))$('gt171-min').value='';if($('gt171-max'))$('gt171-max').value='';
       document.querySelectorAll('#gt171-extra input[type="checkbox"]').forEach(b=>b.checked=false);
     } else {
       for (const [target,source] of pairs) if ($(source) && $(target)) $(source).value = $(target).value;
       $('listSearch').value = $('gt170-search').value;
-      if(selectedCategory()===0){hotelMin=$('gt171-min').value;hotelMax=$('gt171-max').value;}
+      if(selectedCategory()===0){hotelMin='';hotelMax='';}
     }
     if (typeof applyFilters === 'function') applyFilters();
     syncOptions(true);refreshHotelResults();
@@ -247,6 +247,7 @@
     items.before(panel);
   }
   function simplify(card) {
+    if(card.matches('.v112hotel')){card.classList.add('gt170-card','gt170-has-actions');return}
     const info = card.querySelector('.v112info,.g123info,.g154info,.info');
     const photo = card.querySelector('.v112photo,.g108photo,.g125photo,.g154photo,:scope > img');
     const originals = [...new Set([...card.querySelectorAll('.v112actions button,.g42right button,.g111actions button,.g123actions button,.g154actions button,.g129actions button,.actions button')])].filter(b => !b.closest('.gt170-card-actions') && !b.disabled);

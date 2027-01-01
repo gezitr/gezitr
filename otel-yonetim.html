@@ -41,7 +41,7 @@ body{background:var(--bg);color:var(--ink)}
  function load(url){return new Promise((resolve,reject)=>{const s=document.createElement('script');s.src=url;s.onload=resolve;s.onerror=()=>reject(Error(url+' yüklenemedi'));document.head.appendChild(s)})}
  (async()=>{try{
    if(!window.supabase?.createClient) await load('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.89.0/dist/umd/supabase.js');
-   await load('hotel-owner-panel.js?v=3');
+   location.replace('otel-panel/'+location.search+location.hash);return;
    if(status)status.textContent='Giriş ekranı açılıyor…';
  }catch(e){fail('Yönetim paneli yüklenemedi. Sayfayı Ctrl + F5 ile yenileyin. Ayrıntı: '+e.message)} })();
 })();
