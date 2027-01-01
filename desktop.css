@@ -310,7 +310,7 @@
     max-width:1380px!important;
   }
   html.gt170 #turkey:not(.v87national)>.v85banner {
-    height:clamp(280px,26vw,365px)!important;
+    height:clamp(255px,22vw,305px)!important;
     border-radius:18px!important;
     margin:0!important;
   }
@@ -351,19 +351,19 @@
   }
   html.gt170 #turkey:not(.v87national) #searchCats button:not(:disabled) {
     display:grid!important;grid-template-columns:24px minmax(0,1fr) auto!important;
-    grid-template-rows:clamp(125px,13vw,175px) 50px!important;
+    grid-template-rows:clamp(125px,12vw,160px) 50px!important;
     height:auto!important;min-height:0!important;padding:0!important;gap:0 9px!important;
     align-items:center!important;justify-content:stretch!important;text-align:left!important;
     overflow:hidden!important;transition:transform .18s,border-color .18s,box-shadow .18s;
   }
   html.gt170 #turkey:not(.v87national) #searchCats button:not(:disabled)::before {
     content:"";grid-column:1/-1;grid-row:1;align-self:stretch;display:block;
-    background:linear-gradient(130deg,#223d54,#7b99ac) center/cover;
+    background:#e2ebf3 center/cover;
     background-image:var(--gt173-photo,linear-gradient(130deg,#223d54,#7b99ac));
   }
   html.gt170 #turkey:not(.v87national) #searchCats button:nth-child(1) {--gt173-photo:url("https://images.unsplash.com/photo-1566073771259-6a8506099945?w=750&h=440&fit=crop&auto=format&q=82");}
   html.gt170 #turkey:not(.v87national) #searchCats button:nth-child(2) {--gt173-photo:url("https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=750&h=440&fit=crop&auto=format&q=82");}
-  html.gt170 #turkey:not(.v87national) #searchCats button:nth-child(3) {--gt173-photo:url("https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?w=750&h=440&fit=crop&auto=format&q=82");}
+  html.gt170 #turkey:not(.v87national) #searchCats button:nth-child(3) {--gt173-photo:url("https://images.unsplash.com/photo-1527631746610-bca00a040d60?w=750&h=440&fit=crop&auto=format&q=82");}
   html.gt170 #turkey:not(.v87national) #searchCats button:nth-child(4) {--gt173-photo:url("https://images.unsplash.com/photo-1492144534655-ae79c964c9d7?w=750&h=440&fit=crop&auto=format&q=82");}
   html.gt170 #turkey:not(.v87national) #searchCats button:not(:disabled)>svg {
     grid-column:1;grid-row:2;margin-left:13px!important;width:21px!important;height:21px!important;color:var(--gt170-blue)!important;
@@ -394,6 +394,7 @@
   }
   html.gt170 #turkey:not(.v87national) #searchSubmit {width:auto!important;max-width:none!important;min-width:175px!important;min-height:40px!important;margin:0!important;font-size:13px!important;}
   html.gt170 #turkey:not(.v87national) #searchStatus:empty {display:none!important;}
+  html.gt170 #turkey:not(.v87national) .searchform:has(#searchStatus:empty) {display:none!important;}
   html.gt170 #turkey:not(.v87national) .gtrQuick.gtrNational {margin:10px 0 14px!important;}
   html.gt170 #turkey:not(.v87national) .gtrNational button {
     min-height:46px!important;padding:12px 18px!important;border-radius:10px!important;
@@ -415,9 +416,9 @@
     background:var(--gt173-quick-photo,linear-gradient(140deg,#e1edf7,#f0f5fa)) center/cover no-repeat;
   }
   html.gt170 #turkey:not(.v87national) .q63grid button:nth-child(1) {--gt173-quick-photo:url("https://images.unsplash.com/photo-1488646953014-85cb44e25828?w=420&h=240&fit=crop&auto=format&q=80");}
-  html.gt170 #turkey:not(.v87national) .q63grid button:nth-child(2) {--gt173-quick-photo:url("https://images.unsplash.com/photo-1533105079780-92b9be482077?w=420&h=240&fit=crop&auto=format&q=80");}
+  html.gt170 #turkey:not(.v87national) .q63grid button:nth-child(2) {--gt173-quick-photo:url("https://images.unsplash.com/photo-1509042239860-f550ce710b93?w=420&h=240&fit=crop&auto=format&q=80");}
   html.gt170 #turkey:not(.v87national) .q63grid button:nth-child(4) {--gt173-quick-photo:url("https://images.unsplash.com/photo-1493106641515-6b5631de4bb9?w=420&h=240&fit=crop&auto=format&q=80");}
-  html.gt170 #turkey:not(.v87national) .q63grid button:nth-child(5) {--gt173-quick-photo:url("https://images.unsplash.com/photo-1527631746610-bca00a040d60?w=420&h=240&fit=crop&auto=format&q=80");}
+  html.gt170 #turkey:not(.v87national) .q63grid button:nth-child(5) {--gt173-quick-photo:url("https://images.unsplash.com/photo-1501386761578-eac5c94b800a?w=420&h=240&fit=crop&auto=format&q=80");}
   html.gt170 #turkey:not(.v87national) .q63grid button>span {
     display:grid!important;place-items:center!important;position:absolute!important;top:12px;left:12px;
     width:34px;height:34px;border-radius:50%;background:#fff!important;color:#176bbd!important;margin:0!important;
