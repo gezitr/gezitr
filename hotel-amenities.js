@@ -26,21 +26,61 @@ const rules=[
  ['Çamaşırhane','general',/^(?:camasirhane|laundry|laundry service)$/],['Havalimanı transferi','general',/^(?:havalimani transferi|airport shuttle|airport transfer)$/],
  ['Bagaj muhafazası','general',/^(?:bagaj muhafazasi|luggage storage|baggage storage)$/]
 ];
+// Match common hotel-list sentences as well as short labels. Anchored rules avoid
+// interpreting a mention in a review, a heading or an unrelated description as a facility.
+const sentenceRules=[
+ ['Wi-Fi','general',/^(?:bazi |tum )?(?:genel|ortak) alanlarda (?:ucretsiz )?(?:kablosuz internet|wi ?fi)(?: mevcuttur| mevcut| vardir)?$/],
+ ['Otopark','general',/^(?:konaklama yerinde |tesis icinde |tesiste )?(?:ucretsiz )?(?:valesiz )?(?:sinirli )?otopark(?: mevcuttur| mevcut| vardir)?$/],
+ ['Havalimanı transferi','general',/^(?:24 saat )?(?:gidis donus )?(?:havaalani|havalimani) transfer(?: servisi| hizmeti)?$/],
+ ['Açık büfe kahvaltı','food',/^(?:ucretsiz )?acik bufe kahvalti(?: dahildir| dahil| sunulur| mevcuttur)?$/],
+ ['Restoran','food',/^(?:\d+ |konaklama yerinde birden fazla |tesis icinde )?restoran(?:lar)?$/],
+ ['Bar','food',/^(?:\d+ )?(?:bar(?:\/oturma salonu)?|bar\/lounge)$/],
+ ['Kafe','food',/^(?:\d+ )?(?:kahve dukkan[ıi](?:\/kafe)?|kafe|coffee shops?)$/],
+ ['Plaj barı','food',/^(?:bir |\d+ )?plaj bari$/],
+ ['Atıştırmalık büfesi','food',/^(?:hafif yemek bufesi(?:\/sarkuteri)?|snack bar(?:\/deli)?)$/],
+ ['Ortak alanlarda kahve ve çay','food',/^(?:ortak|genel) alanlarda kahve ve cay$/],
+ ['Kapalı havuz','sports',/^(?:konaklama yerinde |tesis icinde )?(?:\d+ )?kapali havuz$/],
+ ['Açık havuz','sports',/^(?:konaklama yerinde |tesis icinde )?(?:\d+ )?acik havuz$/],
+ ['Çocuk havuzu','children',/^(?:\d+ )?cocuk havuzu$/],
+ ['Su kaydırağı','sports',/^(?:su kaydiragi|water slides?)$/],
+ ['Havuz şemsiyeleri','sports',/^(?:havuz semsiyeleri|pool umbrellas)$/],
+ ['Fitness','sports',/^(?:tesis icinde |konaklama yerinde |tesiste )?fitness salonu$/],
+ ['Tenis kortu','sports',/^(?:acik |kapali )?tenis kortu$/],
+ ['Oyun odası','children',/^(?:atari salonu(?:\/oyun odasi)?|oyun odasi|arcade(?:\/game room)?)$/],
+ ['Basketbol','sports',/^(?:basketbol|basketball)$/],
+ ['Kano','sports',/^(?:kanoyla gezme|kurek\/kano sporu|kano|canoeing|kayaking)$/],
+ ['Çocuk oyun alanı','children',/^oyun alani$/],
+];
+const headings=/^(?:olanaklar|tesisin olanaklari|en populer olanaklar|populer olanaklar|amenities|facilities|most popular facilities|property amenities|oda olanaklari|genel olanaklar|yeme icme|spor ve aktiviteler|yiyecek ve icecek|evcil hayvanlar|yapilacak seyler|servis)$/;
+const detailLines=/^(?:her gun \d{1,2}[.:]\d{2} \d{1,2}[.:]\d{2} arasinda sunulur|otel restorani(?: \d+)? bu (?:bufe )?restoran .+|ogle yemegi ve aksam yemegi servisi yapmaktadir\.?|kahvalti ve aksam yemegi servisi yapmaktadir\.?)$/;
 const labels={room:'Oda olanakları',food:'Yeme içme',spa:'Sağlık ve spa',children:'Çocuk olanakları',sports:'Spor ve aktiviteler',access:'Erişilebilirlik',general:'Genel olanaklar'};
 const deny=/\b(?:yok|bulunmamaktadir|bulunmuyor|degil|yasak|kabul edilmez|kabul edilmiyor|not available|not allowed|not permitted|unavailable|no pets|no parking|no wifi|no pool|without)\b/;
 function parse(input){
- const out=new Map(),ignored=[];
+ const out=new Map(),ignored=[],skipped=[];
  const pieces=Array.isArray(input)?input:String(input||'').split(/[\n\r\t,;•·|]+/);
- for(const line of pieces.slice(0,200)){
-  const raw=String(line).replace(/^\s*(?:[-*✓✔]+|\d+[.)])\s*/,'').trim();if(!raw||raw.length>140)continue;
-  let n=normalize(raw);if(deny.test(n)||/^(?:olanaklar|tesisin olanaklari|en populer olanaklar|populer olanaklar|amenities|facilities|most popular facilities|property amenities|oda olanaklari|genel olanaklar|yeme icme|spor ve aktiviteler)$/.test(n))continue;
-  const paid=/\b(?:ucretli|paid|additional charge|surcharge|extra charge)\b/.test(n),free=/\b(?:ucretsiz|free|complimentary)\b/.test(n);
-  n=n.replace(/\([^)]*(?:ucretli|paid|additional charge|surcharge|extra charge)[^)]*\)/g,'').replace(/\b(?:ucretli|paid|additional charge|surcharge|extra charge)\b/g,'').replace(/\s+/g,' ').trim();
-  const m=rules.find(r=>r[2].test(n));if(!m){ignored.push(raw);continue}
-  let name=m[0];if(paid)name='Ücretli '+name;else if(free&&['Wi-Fi','Otopark','Kahvaltı'].includes(name))name='Ücretsiz '+name;
+ function add(m,raw,paid,free){
+  let name=m[0];if(name==='Açık büfe kahvaltı'&&/dahil/.test(normalize(raw)))name+=' dahil';if(paid)name='Ücretli '+name;else if(free&&['Wi-Fi','Otopark','Kahvaltı','Açık büfe kahvaltı'].includes(name))name='Ücretsiz '+name;
   const key=normalize(name);if(!out.has(key))out.set(key,{name,category:m[1],evidence:raw});
  }
- return {items:[...out.values()],ignored:[...new Set(ignored)].slice(0,30)};
+ for(const line of pieces.slice(0,200)){
+  const raw=String(line).replace(/^\s*(?:[-*✓✔]+|\d+[.)])\s*/,'').trim();if(!raw)continue;
+  let n=normalize(raw).replace(/\s*\/\s*/g,'/').replace(/[.!]+$/,'').trim();
+  if(deny.test(n)||headings.test(n)||detailLines.test(n)){skipped.push(raw);continue}
+  if(raw.length>250){ignored.push(raw);continue}
+  const paid=/\b(?:ucretli|paid|additional charge|surcharge|extra charge)\b/.test(n),free=/\b(?:ucretsiz|free|complimentary)\b/.test(n);
+  n=n.replace(/\([^)]*(?:ucretli|paid|additional charge|surcharge|extra charge)[^)]*\)/g,'').replace(/\b(?:ucretli|paid|additional charge|surcharge|extra charge)\b/g,'').replace(/\s+/g,' ').trim();
+  const m=[...sentenceRules,...rules].find(r=>r[2].test(n));
+  if(m){add(m,raw,paid,free);continue}
+  // Only split conjunctions if every resulting piece is a recognized facility.
+  const parts=n.replace(/ bulunur$/,'').split(/ ve /);
+  const matches=parts.map(p=>[...sentenceRules,...rules].find(r=>r[2].test(p)));
+  if(parts.length>1&&matches.every(Boolean)){for(const match of matches)add(match,raw,paid,free);continue}
+  ignored.push(raw);
+ }
+ // Generic parking text does not add another parking facility when a price is explicit.
+ if(out.has(normalize('Ücretsiz Otopark'))||out.has(normalize('Ücretli Otopark')))out.delete(normalize('Otopark'));
+ if(out.has(normalize('Kapalı havuz'))||out.has(normalize('Açık havuz')))out.delete(normalize('Havuz'));
+ return {items:[...out.values()],ignored:[...new Set(ignored)].slice(0,30),skipped:[...new Set(skipped)]};
 }
 function mount({container,textarea,groups,fetchSource,website}){
  const div=document.createElement('div');div.className='amenity-import';const make=(tag,text)=>{const x=document.createElement(tag);if(text!==undefined)x.textContent=text;return x};
@@ -52,8 +92,9 @@ function mount({container,textarea,groups,fetchSource,website}){
  const show=parsed=>{
   result.replaceChildren();status.textContent=parsed.items.length?parsed.items.length+' eşleşen olanak bulundu. Seçip taslağa ekleyin.':'Eşleşen olanak bulunmadı. Kaynakta yazan adları ayrı satırlara yapıştırın.';
   const boxes=[];for(const [key,label] of Object.entries(labels)){const items=parsed.items.filter(x=>x.category===key);if(!items.length)continue;result.append(make('h4',label));const grid=make('div');grid.className='amenity-checks';for(const x of items){const l=make('label'),c=make('input');c.type='checkbox';c.checked=true;const t=make('span',x.name);t.title=x.evidence;l.append(c,t);grid.append(l);boxes.push([c,x])}result.append(grid)}
+  if(parsed.skipped?.length)result.append(make('small',parsed.skipped.length+' başlık, açıklama veya olumsuz ifade atlandı.'));
   if(parsed.ignored.length){const details=make('details');details.append(make('summary','Eşleşmeyen '+parsed.ignored.length+' satır (manuel kontrol)'),make('p',parsed.ignored.join(' · ')));result.append(details)}
-  if(boxes.length)result.append(btn('Seçilenleri mevcut olanaklara ekle',()=>{const list=textarea.value.split(/[,\n]+/).map(x=>x.trim()).filter(Boolean),seen=new Set(list.map(normalize));let count=0;for(const [c,x] of boxes)if(c.checked){if(!seen.has(normalize(x.name))){if(list.length>=30)break;list.push(x.name);seen.add(normalize(x.name));count++}groups[x.name]=x.category}textarea.value=list.join(', ');status.textContent=count+' yeni olanak taslağa eklendi. Değişiklikleri kaydet düğmesine basın.';result.replaceChildren()}));
+  if(boxes.length)result.append(btn('Seçilenleri mevcut olanaklara ekle',()=>{const list=textarea.value.split(/[,\n]+/).map(x=>x.trim()).filter(Boolean),seen=new Set(list.map(normalize));let count=0,overflow=0;for(const [c,x] of boxes)if(c.checked){if(!seen.has(normalize(x.name))){if(list.length>=30){overflow++;continue}list.push(x.name);seen.add(normalize(x.name));count++}groups[x.name]=x.category}textarea.value=list.join(', ');status.textContent=count+' yeni olanak taslağa eklendi. '+(overflow?overflow+' olanak 30 kayıt sınırı nedeniyle eklenemedi. Mevcut listeden düzenleyebilirsiniz. ':'')+'Değişiklikleri kaydet düğmesine basın.';result.replaceChildren()}));
  };
  const read=btn('Bağlantıdan olanakları getir',async()=>{try{let u=new URL(url.value);if(u.protocol!=='https:')throw Error('HTTPS otel bağlantısı girin.');read.disabled=true;status.textContent='Kaynak okunuyor…';result.replaceChildren();let data=await fetchSource(u.href);if(data?.error)throw Error(data.error);show(parse(data?.items||[]));if(!data?.items?.length)status.textContent=data?.message||'Kaynak okunamadı; listedeki olanakları kopyalayın.'}catch(e){status.textContent=e.message||'Bağlantı okunamadı. Sayfadaki olanakları kopyalayıp yapıştırın.'}finally{read.disabled=false}});
  const open=btn('Kaynağı aç ↗',()=>{try{let u=new URL(url.value);if(!['https:','http:'].includes(u.protocol))throw Error();window.open(u.href,'_blank','noopener,noreferrer')}catch{status.textContent='Geçerli bir otel bağlantısı girin.'}});open.className='secondary';
