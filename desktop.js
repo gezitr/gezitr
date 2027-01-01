@@ -3,7 +3,35 @@
   'use strict';
   const media = matchMedia('(min-width: 1024px) and (hover: hover) and (pointer: fine)');
   const $ = id => document.getElementById(id);
-  const categories = [[0,'Otel'],[1,'Yeme & İçme'],[2,'Tur & Gezi'],[5,'Araç Kiralama']];
+  const categories = [[0,'Otel','Konaklama','1566073771259-6a8506099945'],[1,'Yeme & İçme','Restoran','1517248135467-4c7edcad34c4'],[2,'Tur & Gezi','Deniz manzarası','1500530855697-b586d89ba3ee'],[5,'Araç Kiralama','','1492144534655-ae79c964c9d7']];
+  const services = ['Keşfet','Gezenler','SilKazan','Mesajlar','İşletme'];
+  const navButton = title => {
+    const ids={'Keşfet':'v53nav','Gezenler':'g79nav','SilKazan':'silNav','İşletme':'gtBizNav'};
+    const direct=ids[title]&&$(ids[title]);if(direct)return direct;
+    return [...document.querySelectorAll('#portalNav>button,#gtrDrawer aside>button')].find(b=>{
+      const copy=b.cloneNode(true);copy.querySelectorAll('.navglyph,svg').forEach(n=>n.remove());return copy.textContent.trim()===title;
+    });
+  };
+  function serviceLinks(entry) {
+    if ($('gt170services')) return;
+    const section=element('section',{id:'gt170services',className:'gt170-added'});
+    section.append(element('h2',{},'GeziTR hizmetleri'));
+    const row=element('div',{className:'gt170-service-row'});
+    for(const title of services){
+      const b=element('button',{type:'button'},title);
+      b.onclick=()=>{ const original=navButton(title); if(original)original.click(); else if(title==='İşletme')entry.querySelector('.v87join')?.click(); };
+      row.append(b);
+    }
+    section.append(row);entry.querySelector('.v89nationalfoot')?.before(section);
+  }
+  function pictureFor(entry,index,alt,fallback){
+    const native=alt&&[...entry.querySelectorAll('.v94hero img')].find(im=>im.alt===alt&&im.naturalWidth);
+    return native?.src||('https://images.unsplash.com/photo-'+fallback+'?w=800&h=440&fit=crop&auto=format&q=82');
+  }
+  function syncHomeNav(){
+    const menu=navButton('Menü');
+    if(menu&&menu.parentElement?.id==='portalNav') menu.classList.add('gt170-home-menu');
+  }
   let observer, frame = 0, active = false, filterCategory, form;
   const cardState = new WeakMap();
   function element(tag, props = {}, content = '') {
@@ -37,20 +65,38 @@
     }
     if (!$('gt170quick')) {
       const row = element('div', {id:'gt170quick',className:'gt170-added'});
-      for (const [index,label] of categories) {
-        const button = element('button',{type:'button'});
+      row.append(element('h2',{},'Ne keşfetmek istersin?'));
+      const grid=element('div',{className:'gt170-photo-grid'});
+      for (const [index,label,alt,fallback] of categories) {
+        const button = element('button',{type:'button',className:'gt170-photo-link'});
+        const picture = element('div',{className:'gt170-photo'});
+        const image = element('img',{alt:'',loading:'eager',decoding:'async'});
+        image.src=pictureFor(entry,index,alt,fallback);
+        image.addEventListener('error',()=>{image.hidden=true});
+        image.addEventListener('load',()=>{image.hidden=false});
+        picture.append(image);
         const icon = $('searchCats')?.querySelector('button[onclick="pickSearchCat('+index+')"] svg');
-        if (icon) button.append(icon.cloneNode(true));
-        button.append(element('span',{},label),element('span',{},'›'));
+        const caption=element('span',{className:'gt170-photo-caption'});
+        if(icon)caption.append(icon.cloneNode(true));
+        caption.append(element('span',{},label),element('span',{className:'gt170-arrow'},'→'));
+        button.append(picture,caption);
+        button.dataset.category=String(index);
         button.addEventListener('click', () => {
           $('gt170-category-select').value = String(index);
           if ($('v87city')?.value) nativeForm.requestSubmit();
           else $('v87city')?.focus();
         });
-        row.append(button);
+        grid.append(button);
       }
+      row.append(grid);
       entry.insertBefore(row,entry.querySelector('h3'));
     }
+    for(const [index,,alt,fallback] of categories) {
+      const card=entry.querySelector('.gt170-photo-link[data-category="'+index+'"] img');
+      const photo=pictureFor(entry,index,alt,fallback);
+      if(card&&card.src!==photo)card.src=photo;
+    }
+    syncHomeNav();serviceLinks(entry);
   }
   const pairs = [['gt170-region','regionSelect'],['gt170-type','typeSelect'],['gt170-sort','sort']];
   function syncOptions(force) {
@@ -140,9 +186,9 @@
     document.documentElement.classList.toggle('gt170', active);
     if (active) {
       observer = new MutationObserver(schedule);
-      for (const id of ['items','listTop','turkey','main','back']) {
+      for (const id of ['items','listTop','turkey','main','back','portalNav']) {
         const node = $(id); if (!node) continue;
-        const options = {childList:true,subtree:id==='items'||id==='listTop'};
+        const options = {childList:true,subtree:id==='items'||id==='listTop'||id==='turkey'};
         if (id!=='items' && id!=='listTop') { options.attributes=true; options.attributeFilter=['hidden','class']; }
         observer.observe(node, options);
       }
@@ -152,6 +198,7 @@
       observer?.disconnect(); cancelAnimationFrame(frame); frame=0;
       form?.removeEventListener('submit',onNationalSubmit); form=null;
       document.querySelectorAll('.gt170-added').forEach(e=>e.remove());
+      document.querySelectorAll('.gt170-home-menu').forEach(e=>e.classList.remove('gt170-home-menu'));
       document.querySelectorAll('.gt170-card,.gt170-has-actions,.gt170-list').forEach(e=>e.classList.remove('gt170-card','gt170-has-actions','gt170-list'));
       filterCategory=undefined;
     }

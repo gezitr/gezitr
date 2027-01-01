@@ -175,3 +175,47 @@
     html.gt170 #turkey,html.gt170 #main,html.gt170 body>header { width:calc(100% - 48px)!important; }
   }
 }
+
+/* Desktop national landing: fewer navigation controls, image-led discovery. */
+@media (min-width:1024px) and (hover:hover) and (pointer:fine) {
+  html.gt170 body.turkey-mode:not(.g85community):not(.sil-open):has(#turkey.v87national:not([hidden])) #portalNav.portalnav {
+    inset:18px max(112px,calc((100% - 1180px)/2 + 54px)) auto auto!important;
+    gap:0!important; background:transparent!important;
+  }
+  html.gt170 body.turkey-mode:not(.g85community):not(.sil-open):has(#turkey.v87national:not([hidden])) #portalNav.portalnav>button:not(.gt170-home-menu) {
+    display:none!important;
+  }
+  html.gt170 body.turkey-mode:not(.g85community):not(.sil-open):has(#turkey.v87national:not([hidden])) #portalNav.portalnav>button.gt170-home-menu {
+    display:flex!important;border:1px solid var(--gt170-line)!important;background:var(--gt170-card)!important;
+    border-radius:9px!important;padding:8px 14px!important;min-width:88px!important;min-height:36px!important;
+  }
+  html.gt170 #turkey.v87national>.th-top {height:76px!important;margin-bottom:20px!important;}
+  html.gt170 #turkey.v87national .v87entry {grid-template-rows:54px 70px 42px 134px auto auto auto auto auto auto!important;}
+  html.gt170 #turkey.v87national .v87entry>.v94hero {height:300px!important;border-radius:16px!important;}
+  html.gt170 #turkey.v87national .v94hero::after {background:linear-gradient(90deg,#102b41ef 0%,#102b41b5 36%,#102b4128 80%)!important;}
+  html.gt170 #turkey.v87national .v94hero img {width:78%!important;left:22%!important;object-position:center 50%!important;}
+  html.gt170 #turkey.v87national .v94hero .v94dots {bottom:35px!important;right:22px!important;}
+  html.gt170 #turkey.v87national .v87entry>h1 {font-size:clamp(35px,3.5vw,49px)!important;letter-spacing:-1.5px!important;line-height:1.08!important;}
+  html.gt170 #turkey.v87national .v87entry>form {width:calc(100% - 64px)!important;margin-bottom:-22px!important;box-shadow:0 9px 30px #10283c14!important;border-radius:13px!important;}
+  html.gt170 #turkey.v87national .v87entry>.v93trust {margin:40px 0 0!important;}
+  html.gt170 #gt170quick {display:block!important;margin:28px 0 30px!important;grid-row:6;}
+  html.gt170 #gt170quick h2,html.gt170 #gt170services h2 {font-size:22px!important;letter-spacing:-.35px;margin:0 0 14px!important;font-weight:750;color:var(--gt170-ink)!important;}
+  html.gt170 #gt170quick .gt170-photo-grid {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;}
+  html.gt170 #gt170quick .gt170-photo-link {display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:0!important;padding:0!important;min-width:0!important;min-height:0!important;overflow:hidden;border-radius:13px!important;box-shadow:0 2px 8px #11283d09!important;transition:box-shadow .18s,border-color .18s,transform .18s;}
+  html.gt170 #gt170quick .gt170-photo-link:hover {border-color:var(--gt170-blue)!important;box-shadow:0 10px 24px #17334c19!important;transform:translateY(-3px);}
+  html.gt170 #gt170quick .gt170-photo {position:relative;display:block!important;aspect-ratio:16/10;overflow:hidden;background:linear-gradient(135deg,#436480,#18374d);}
+  html.gt170 #gt170quick .gt170-photo img {display:block;width:100%;height:100%;object-fit:cover;transition:transform .3s ease;}
+  html.gt170 #gt170quick .gt170-photo img[hidden] {display:none!important;}
+  html.gt170 #gt170quick .gt170-photo-link:hover img {transform:scale(1.035);}
+  html.gt170 #gt170quick .gt170-photo-caption {display:flex!important;align-items:center!important;gap:10px!important;padding:16px 14px!important;min-height:58px;font-size:16px!important;font-weight:700!important;color:var(--gt170-ink)!important;margin:0!important;}
+  html.gt170 #gt170quick .gt170-photo-caption svg {width:22px;height:22px;color:var(--gt170-blue);}
+  html.gt170 #gt170quick .gt170-photo-caption .gt170-arrow {margin-left:auto;color:var(--gt170-blue)!important;font-size:21px!important;}
+  html.gt170 #turkey.v87national .v87entry>h3 {font-size:22px!important;letter-spacing:-.35px;}
+  html.gt170 #turkey.v87national .v87entry>.v87popular {margin-bottom:28px!important;}
+  html.gt170 #gt170services {grid-row:9;margin:0 0 28px;}
+  html.gt170 #gt170services .gt170-service-row {display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px;}
+  html.gt170 #gt170services button {text-align:center!important;min-height:44px!important;min-width:0!important;background:var(--gt170-card)!important;color:var(--gt170-ink)!important;border:1px solid var(--gt170-line)!important;border-radius:9px!important;font-size:13px!important;font-weight:650!important;}
+  html.gt170 #gt170services button:hover {border-color:var(--gt170-blue)!important;color:var(--gt170-blue)!important;}
+  html.gt170 #turkey.v87national .v87entry>.v89nationalfoot {grid-row:10;padding-top:14px!important;}
+  @media(prefers-reduced-motion:reduce) {html.gt170 #gt170quick .gt170-photo-link,html.gt170 #gt170quick .gt170-photo img {transition:none!important;transform:none!important;}}
+}
