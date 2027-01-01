@@ -60,6 +60,9 @@
     if(label.textContent!==message)label.textContent=message;
     for(const b of bar.querySelectorAll('[data-view]'))b.setAttribute('aria-pressed',String(b.dataset.view===hotelView));
     for(const b of bar.querySelectorAll('[data-source]'))b.setAttribute('aria-pressed',String(b.dataset.source===hotelSource));
+    const compare=bar.querySelector('[data-tool="compare"]');
+    const compareTitle='Karşılaştır ('+g36selected.size+')';
+    if(compare&&compare.textContent!==compareTitle)compare.textContent=compareTitle;
     let empty=$('gt171empty');
     if(cards.length&&!real&&!sample){
       if(!empty){empty=element('div',{id:'gt171empty',className:'gt171-empty gt170-added'},'Bu filtrelere uygun tesis bulunamadı.');items.append(empty)}
@@ -80,7 +83,44 @@
     for(const [key,title] of [['all','Tümü'],['registered','Kayıtlı işletmeler'],['favorites','Favorilerim']]){
       const b=element('button',{type:'button'},title);b.dataset.source=key;b.onclick=()=>{hotelSource=key;refreshHotelResults()};sources.append(b);
     }
-    bar.append(top,sources);items.before(bar);
+    const bottom=element('div',{className:'gt174-result-bottom'});
+    const tools=element('div',{className:'gt174-list-tools'});
+    tools.setAttribute('aria-label','Konaklama işlemleri');
+    for(const [key,title,run] of [['compare','Karşılaştır (0)',()=>g36compare()],['offer','Teklif',()=>g36bulk()],['plan','Planım',()=>openPlan()]]){
+      const b=element('button',{type:'button'},title);b.dataset.tool=key;b.onclick=run;tools.append(b);
+    }
+    bottom.append(sources,tools);bar.append(top,bottom);items.before(bar);
+  }
+  // Reserved regional banner slot: future sponsor content can replace this regional photo.
+  function hotelBanner(show){
+    let banner=$('gt174-banner');
+    if(!show){if(banner){banner.hidden=true;delete banner.dataset.regionKey;}return}
+    const top=$('listTop');
+    if(!top)return;
+    if(!banner){
+      banner=element('figure',{id:'gt174-banner',className:'gt170-added'});
+      banner.dataset.slot='lodging-top';
+      banner.append(element('figcaption',{},'Çanakkale'));
+      top.querySelector('.listheading')?.after(banner);
+    }
+    banner.hidden=false;
+    const city=$('searchCity')?.value||'Çanakkale';
+    const district=$('searchDistrict')?.value;
+    const key=city+'|'+district;
+    if(banner.dataset.regionKey===key)return;
+    const native=$('turkey')?.querySelector('.v85banner');
+    const current=native&&[...native.querySelectorAll('.v84bg')].find(x=>x.style.opacity==='1'&&x.style.backgroundImage);
+    const label=native?.querySelector('.v84controls a')?.textContent?.trim();
+    const count=native?.querySelector('.v84controls span')?.textContent||'';
+    const caption=banner.querySelector('figcaption');
+    if(current&&label&&/\d+\s*\/\s*\d+/.test(count)){
+      banner.style.setProperty('--gt174-photo',current.style.backgroundImage);
+      caption.textContent=city+' · '+label;
+      banner.dataset.regionKey=key;
+    }else{
+      banner.style.removeProperty('--gt174-photo');
+      if(caption.textContent!==city)caption.textContent=city;
+    }
   }
   const cardState = new WeakMap();
   function element(tag, props = {}, content = '') {
@@ -256,6 +296,7 @@
     main.classList.toggle('gt170-list',list);
     const hotelList=list&&category===0;
     main.classList.toggle('gt171-hotel-list',hotelList);
+    hotelBanner(hotelList);
     if(!hotelList){if($('gt171results'))$('gt171results').hidden=true;items.querySelectorAll('.gt171-filtered').forEach(c=>c.classList.remove('gt171-filtered'));}
     if (!list) { if ($('gt170filters')) $('gt170filters').hidden = true; return; }
     sidebar(items);
