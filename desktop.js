@@ -203,6 +203,15 @@
       filterCategory=undefined;
     }
   }
+  // The desktop Home action always takes the visitor back to the national landing.
+  document.addEventListener('click',event=>{
+    if(!active)return;
+    const control=event.target.closest?.('#portalNav>button');
+    const logo=document.querySelector('#turkey .th-top strong');
+    if(control&&control===navButton('Ana Sayfa')&&logo){
+      event.preventDefault();event.stopImmediatePropagation();logo.click();
+    }
+  },true);
   media.addEventListener('change',toggle);
   toggle();
 })();

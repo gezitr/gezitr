@@ -182,7 +182,8 @@
     inset:18px max(112px,calc((100% - 1180px)/2 + 54px)) auto auto!important;
     gap:0!important; background:transparent!important;
   }
-  html.gt170 body.turkey-mode:not(.g85community):not(.sil-open):has(#turkey.v87national:not([hidden])) #portalNav.portalnav>button:not(.gt170-home-menu) {
+  html.gt170 body.turkey-mode:not(.g85community):not(.sil-open):has(#turkey.v87national:not([hidden])) #portalNav.portalnav>button:not(.gt170-home-menu),
+  html.gt170 body.turkey-mode:not(.g85community):not(.sil-open):has(#turkey.v87national:not([hidden])) #portalNav.portalnav>#silNav {
     display:none!important;
   }
   html.gt170 body.turkey-mode:not(.g85community):not(.sil-open):has(#turkey.v87national:not([hidden])) #portalNav.portalnav>button.gt170-home-menu {
@@ -193,7 +194,7 @@
   html.gt170 #turkey.v87national .v87entry {grid-template-rows:54px 70px 42px 134px auto auto auto auto auto auto!important;}
   html.gt170 #turkey.v87national .v87entry>.v94hero {height:300px!important;border-radius:16px!important;}
   html.gt170 #turkey.v87national .v94hero::after {background:linear-gradient(90deg,#102b41ef 0%,#102b41b5 36%,#102b4128 80%)!important;}
-  html.gt170 #turkey.v87national .v94hero img {width:78%!important;left:22%!important;object-position:center 50%!important;}
+  html.gt170 #turkey.v87national .v94hero img {width:78%!important;left:22%!important;object-position:center 50%!important;mask-image:linear-gradient(to right,transparent 0%,black 25%);}
   html.gt170 #turkey.v87national .v94hero .v94dots {bottom:35px!important;right:22px!important;}
   html.gt170 #turkey.v87national .v87entry>h1 {font-size:clamp(35px,3.5vw,49px)!important;letter-spacing:-1.5px!important;line-height:1.08!important;}
   html.gt170 #turkey.v87national .v87entry>form {width:calc(100% - 64px)!important;margin-bottom:-22px!important;box-shadow:0 9px 30px #10283c14!important;border-radius:13px!important;}
